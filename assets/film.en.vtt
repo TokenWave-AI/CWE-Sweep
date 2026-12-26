@@ -1,0 +1,35 @@
+WEBVTT
+
+00:00:00.000 --> 00:00:05.000
+A patch can close the reported bug and still leave the rest of the
+repository exposed.
+
+00:00:05.000 --> 00:00:10.000
+CWE-Sweep: 100 open-source repositories, 438 annotated weakness sites,
+204 CWE IDs, and 2,282 hidden security tests.
+
+00:00:10.000 --> 00:00:17.500
+Each agent receives one general hardening request, no list of
+weaknesses, a three-hour budget, and four independent attempts.
+
+00:00:17.500 --> 00:00:25.000
+A site counts as repaired only when every hidden security test passes
+and the project's functionality tests still pass.
+
+00:00:25.000 --> 00:00:35.000
+Across nine agent systems and 3,600 attempts, pass@1 ranges from 5.8% to
+43.5%. On average, agents repair 55.1% of sites per attempt, but only
+20.0% of attempts repair them all.
+
+00:00:35.000 --> 00:00:40.000
+Partial repair is the norm: 64.5% of attempts fix some sites but not
+all. After a successful spot check, 60.8% of submissions still have
+another site that fails every test.
+
+00:00:40.000 --> 00:00:45.000
+Of 588 system-task pairs with no complete repair, 549 kept at least one
+site unresolved across all four attempts.
+
+00:00:45.000 --> 00:00:50.000
+CWE-Sweep. Can coding agents secure an entire repository? Code and
+scoring guide on GitHub.
