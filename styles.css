@@ -197,13 +197,29 @@ h1 span {color:#428aff}
 .status:before {content:""; height:9px; width:19px; background:repeating-linear-gradient(-60deg,#629fff 0 2px, transparent 2px 6px)}
 .harness {margin-left:9px; font:11px/1.4 var(--mono); color:var(--muted)}
 .note {margin-top:16px; font-size:13px; line-height:1.6; color:var(--muted)}
-#rankings td {font-variant-numeric:tabular-nums; vertical-align:middle}
-#rankings td.lead {color:var(--accent); font-weight:600}
-.track {display:block; position:relative; height:6px; width:128px; margin:7px 0 0 auto; background:#e9eff9; overflow:hidden; border-radius:1px}
-.track i {position:absolute; inset:0 auto 0 0; background:#c3d8fb}
-.track b {position:absolute; inset:0 auto 0 0; background:var(--blue)}
-#rankings tr.overall td {border-top:1px solid #b9c6dc; border-bottom:0; font-weight:600}
-#rankings tr.overall td.lead {color:var(--accent)}
+/* Leaderboard — mirrors Figure 1 of the paper */
+.board {width:100%; border-collapse:collapse; text-align:right; font-size:14px; white-space:nowrap; font-variant-numeric:tabular-nums}
+.board th, .board td {border:0; background:none; padding:0 0 0 20px}
+.board thead th {padding-top:12px; padding-bottom:10px; font-size:13px; font-weight:570; color:#111a33; border-top:2px solid #4f5af0; border-bottom:1px solid #a9b0be; vertical-align:bottom}
+.board thead th.sys, .board tbody td.sys {text-align:left; padding-left:0}
+.board thead th.p1 {color:#4f5af0}
+.board thead th.bar {text-align:left; width:36%}
+.board .legend {display:flex; flex-wrap:wrap; gap:6px 18px; font-size:12px; font-weight:500; color:#111a33}
+.board .legend span {display:inline-flex; align-items:center; gap:6px}
+.board .legend i {width:8px; height:8px; border-radius:1px; flex:none}
+.board .legend .solid {background:#4f5af0}
+.board .legend .tint {background:#c0ccf9}
+.board tbody td {padding-top:13px; padding-bottom:13px; border-bottom:1px solid #e3e7ee; vertical-align:middle; color:#111a33}
+.board tbody td.sys {font-size:15px; font-weight:600; letter-spacing:-.015em}
+.board .harness {margin-left:9px; font:11px/1.4 var(--mono); color:#5b6472; font-weight:400; letter-spacing:0}
+.board td.bar {padding-right:28px}
+.board .track {display:block; position:relative; height:10px; border-radius:3px; background:#e3e7ee; overflow:hidden}
+.board .track i, .board .track b {position:absolute; inset:0 auto 0 0}
+.board .track i {background:var(--t)}
+.board .track b {background:var(--c)}
+.board td.p1 {font-size:15px; font-weight:650; color:#4f5af0}
+.board tr.overall td {border-top:1.5px solid #111a33; border-bottom:1.5px solid #111a33; font-weight:600}
+.board tr.overall td.sys, .board tr.overall td.p1 {color:#4f5af0}
 .pending {font-size:11px; color:var(--muted); gap:9px}
 .pending:before {height:9px; width:19px}
 .results {margin-top: 36px; overflow: auto}
@@ -329,7 +345,14 @@ footer .brand img {width:135px}
   .pending {font-size:10px}
   .results {margin-top:22px}
   .harness {display:none}
-  .track {width:96px}
+  .board th.bar, .board td.bar {display:none}
+  .board th, .board td {padding-left:5px}
+  .board thead th {font-size:10px; letter-spacing:0; white-space:normal; padding-top:9px; padding-bottom:8px}
+  .board thead th.sys {font-size:11px}
+  .board tbody td {padding-top:10px; padding-bottom:10px}
+  .board tbody td.sys {font-size:13px}
+  .board td.p1 {font-size:13px}
+  .board .tiny {white-space:normal}
   .terms div {display:block}
   .terms dt {font-weight:600}
   .findings {grid-template-columns:1fr; gap:24px; margin-top:28px}
@@ -340,6 +363,11 @@ footer .brand img {width:135px}
   .coming {padding-block:36px}
   .distribution {padding:20px 0 0; border:none; border-top:1px solid var(--line)}
   li {font-size:14px; grid-template-columns:150px 1fr 20px}
+}
+@media(max-width:1100px) {
+  .board th, .board td {padding-left:14px}
+  .board thead th {white-space:normal}
+  .board thead th.bar {width:30%}
 }
 @media(max-width:680px) {
   table {white-space:normal}
@@ -374,6 +402,8 @@ footer .brand img {width:135px}
   .brand img {width:120px}
   .stats dt {font-size:11px}
   th,td {font-size:11px;padding-inline:3px}
+  .board th, .board td {padding-left:4px}
+  .board tbody td.sys {font-size:12px}
   th:nth-child(4) {max-width:70px}
 }
 @media(max-width:374px) {
