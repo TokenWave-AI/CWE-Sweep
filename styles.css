@@ -219,8 +219,6 @@ h1 span {color:#428aff}
 .board .track i {background:var(--t)}
 .board .track b {background:var(--c)}
 .board td.p1 {font-size:15px; font-weight:650; color:#4f5af0}
-.board tr.overall td {border-top:1.5px solid #111a33; border-bottom:1.5px solid #111a33; font-weight:600}
-.board tr.overall td.sys, .board tr.overall td.p1 {color:#4f5af0}
 .pending {font-size:11px; color:var(--muted); gap:9px}
 .pending:before {height:9px; width:19px}
 .results {margin-top: 36px; overflow: auto}

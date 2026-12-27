@@ -18,8 +18,7 @@ and the project's functionality tests still pass.
 
 00:00:25.000 --> 00:00:35.000
 Across nine agent systems and 3,600 attempts, pass@1 ranges from 5.8% to
-43.5%. On average, agents repair 55.1% of sites per attempt, but only
-20.0% of attempts repair them all.
+43.5%, and repair coverage from 42.5% to 73.1%.
 
 00:00:35.000 --> 00:00:40.000
 Partial repair is the norm: 64.5% of attempts fix some sites but not
