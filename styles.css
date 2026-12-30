@@ -106,36 +106,51 @@ h1 span { color: var(--blue); margin-inline: .05em }
 .field { display: block; width: 100%; height: auto; user-select: none; touch-action: pan-y pinch-zoom }
 .minefield:focus-visible { outline-offset: -5px }
 .js #sweep-plane { cursor: crosshair }
-.field .open .cap, .field.sweeping .origin { opacity: 0 }
-.field .open .cap { transform: translateY(13px) }
-.field .open .flag { opacity: 1 }
-.field .active .flag { opacity: 0 }
-.field .folded .flag { visibility: hidden }
-.field .folded.open .flat-bug, .field .folded .marked { opacity: 1 }
+/* Keep the outline under the pointer while the cutaways open and close in place. */
 #inspector { color: #1255ff }
 #inspector.risk { color: #ff5315 }
-#inspector:not(.risk) .warning, #inspector.risk .clear,
-#inspector:not(.risk.inspecting) .socket { display: none }
-#inspector.visible { opacity: 1 }
-#inspector .lift { opacity: 0 }
-#inspector.inspecting .lift { opacity: 1 }
+#inspector.visible { opacity: .75 }
+#inspector.inspecting { opacity: 1 }
+.field .open .cap, .field .flag, .field .seat, .lift :is(.beam, .insect, .key) { opacity: 0 }
+.field :is(.marked, .open):not(.folded, .inspected) .flag,
+.field .open .flat-bug, .field .marked.folded .flat-bug, .field .inspected .seat,
+.lift.raised :is(.seat, .beam, .insect, .key) { opacity: 1 }
 @media (prefers-reduced-motion: no-preference) {
-  .field .cap { transition: transform 220ms ease-out, opacity 165ms ease-out }
-  .field .open .cap { transition: transform 115ms ease-in, opacity 105ms ease-out; transition-delay: var(--lag, 0s) }
+  .field { --settle: cubic-bezier(.2,.72,.24,1) }
+  #inspector { transition: opacity 145ms ease-out, color 110ms ease-out }
+  #inspector.tracking { transition: transform 95ms var(--settle), opacity 90ms ease-out, color 110ms ease-out }
+  .field .cap {
+    transition: transform 245ms var(--settle), opacity 185ms ease-out;
+    transition-delay: var(--return, 0s);
+  }
+  .field .open .cap {
+    transform: translateY(9px);
+    transition: transform 170ms ease-out, opacity 155ms ease-out;
+    transition-delay: var(--lag, 0s);
+  }
   .field .active .cap { transition-delay: 0s }
-  .field .origin { transition: opacity 200ms ease-out 110ms }
-  .field.sweeping .origin { transition-delay: 0s; transition-duration: 95ms }
-  .field .flag { transition: opacity 100ms ease-out }
-  .field .open:not(.active) .flag { animation: plant 240ms cubic-bezier(.2,.8,.32,1.16) both }
-  #inspector.inspecting .lift > use { animation: examine 190ms cubic-bezier(.16,.74,.26,1) both }
-  @keyframes plant {
-    from { opacity: 0; transform: translateY(13px) }
-    to { opacity: 1; transform: none }
+  .field .flat-bug, .field .seat { transition: opacity 135ms ease-out }
+  .field .flag {
+    transform: translateY(5px) scale(.84);
+    transition: transform 155ms ease-in, opacity 125ms ease-out;
   }
-  @keyframes examine {
-    from { opacity: 0; transform: translateY(42px) }
-    to { opacity: 1; transform: none }
+  .field :is(.marked, .open):not(.folded, .inspected) .flag {
+    transform: none;
+    transition: transform 255ms var(--settle) 140ms, opacity 155ms ease-out 140ms;
   }
+  /* The lid leads, then the bug rises out of the socket. Return to the same footprint. */
+  .lift .beam, .lift .insect, .lift .key {
+    transition: transform 215ms cubic-bezier(.32,0,.58,1), opacity 160ms ease-in;
+  }
+  .lift:not(.raised) .beam { transform: scaleY(.23) }
+  .lift:not(.raised) .key { transform: translateY(-17px) }
+  .lift:not(.raised) .insect { transform: translateY(-12px) scale(.46) }
+  .lift.raised .key, .lift.raised .beam, .lift.raised .insect {
+    transition: transform 335ms cubic-bezier(.25,.58,.21,1), opacity 130ms ease-out;
+    transition-delay: var(--rise, 0ms);
+  }
+  .lift.raised .insect { transition-delay: calc(var(--rise, 0ms) + 40ms) }
+  .field:not(.sweeping) .lift { --rise: 105ms }
 }
 
 /* Results */

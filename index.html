@@ -10,9 +10,9 @@
   <title>CWE-Sweep · TokenWave</title>
   <link rel="icon" href="assets/favicon.svg?v=field" type="image/svg+xml">
   <link rel="preload" href="assets/tektur-latin.woff2" as="font" type="font/woff2" crossorigin>
-  <link rel="stylesheet" href="styles.css?v=uncover">
+  <link rel="stylesheet" href="styles.css?v=glide">
   <script defer src="app.js?v=field"></script>
-  <script defer src="sweep.js?v=uncover"></script>
+  <script defer src="sweep.js?v=glide"></script>
 </head>
 <body>
 <a class="skip" href="#main">Skip to content</a>
@@ -154,23 +154,34 @@
             </g>
             <!-- A lifted cap and its contents share the same origin as the cell below. -->
             <path id="guides" d="M-51 -6 -83 -217 M51 3 83 -197" fill="none"/>
-            <g id="discovery">
+            <g id="risk-beam">
               <path d="M-51 -6 -83 -217 83 -197 51 3 -10 28Z" fill="url(#cutaway)"/>
               <use href="#guides" stroke="white" stroke-width="5"/>
               <use href="#guides" stroke="#2966fa" stroke-width="2" stroke-dasharray="4 6"/>
-              <use href="#beetle" transform="translate(0 -98) scale(1.24)"/>
-              <use href="#source-key" transform="translate(0 -203) scale(1.66)"/>
+            </g>
+            <g id="discovery">
+              <g class="cutaway">
+                <use class="beam" href="#risk-beam"/>
+                <use class="insect" href="#beetle" transform="translate(0 -98) scale(1.24)"/>
+                <use class="key" href="#source-key" transform="translate(0 -203) scale(1.66)"/>
+              </g>
             </g>
             <linearGradient id="cutaway" x2="0" y2="1">
               <stop stop-color="white" stop-opacity=".35"/>
               <stop offset=".55" stop-color="white" stop-opacity=".76"/>
               <stop offset="1" stop-color="white" stop-opacity="0"/>
             </linearGradient>
-            <g id="check-lift">
+            <g id="check-beam">
               <path d="M-51 -6V-92H51V3L-10 28Z" fill="url(#cutaway)"/>
               <path d="M-51 -6V-92M51 3V-80" stroke="white" stroke-width="4.5" fill="none"/>
               <path d="M-51 -6V-92M51 3V-80" stroke="#2966fa" stroke-width="1.75" stroke-dasharray="4 5" fill="none"/>
-              <use href="#source-key" transform="translate(0 -74)"/>
+            </g>
+            <g id="check-lift">
+              <g class="cutaway">
+                <use class="beam" href="#check-beam"/>
+                <use class="key" href="#source-key" transform="translate(0 -74)"/>
+              </g>
+              <use class="seat" href="#safe"/>
             </g>
             <path id="focus-tile" d="M-51 -4.5 10 -28 51 4 -10 27Z" fill="none" stroke="currentColor" stroke-width="3"/>
           </defs>
@@ -257,13 +268,13 @@
               <g class="cell" data-pos="50" transform="translate(446 145.5)"><use href="#safe"/><use href="#detail-lid" class="cap"/></g>
               <g class="cell" data-pos="61" transform="translate(554 154.5)"><use href="#safe"/><use href="#lid" class="cap"/></g>
               <g class="cell" data-pos="40" transform="translate(382 170.5)"><use href="#safe"/><use href="#lid" class="cap"/></g>
-              <g class="cell risk" data-pos="51" transform="translate(490 179.5)"><use href="#bug" class="flat-bug" opacity="0"/><use href="#flagged" class="flag" opacity="0"/><use href="#lid" class="cap"/></g>
+              <g class="cell risk" data-pos="51" transform="translate(490 179.5)"><use href="#bug" class="flat-bug" opacity="0"/><use href="#flagged" class="flag" opacity="0"/><use href="#inspect-socket" class="seat" opacity="0"/><use href="#lid" class="cap"/></g>
               <g class="cell" data-pos="62" transform="translate(598 188.5)"><use href="#safe"/><use href="#lid" class="cap"/></g>
               <g class="cell" data-pos="30" transform="translate(318 195.5)"><use href="#safe"/><use href="#lid" class="cap"/></g>
               <g class="cell" data-pos="41" transform="translate(426 204.5)"><use href="#safe"/><use href="#lid" class="cap"/></g>
               <g class="cell" data-pos="52" transform="translate(534 213.5)"><use href="#safe"/><use href="#lid" class="cap"/></g>
               <g class="cell" data-pos="20" transform="translate(254 220.5)"><use href="#safe"/><use href="#covered-code" class="cap"/></g>
-              <g class="cell risk" data-pos="63" transform="translate(642 222.5)"><use href="#bug" class="flat-bug marked" opacity="0"/><use href="#flagged" class="flag"/></g>
+              <g class="cell risk marked" data-pos="63" transform="translate(642 222.5)"><use href="#bug" class="flat-bug" opacity="0"/><use href="#flagged" class="flag"/><use href="#inspect-socket" class="seat" opacity="0"/></g>
               <g class="cell" data-pos="31" transform="translate(362 229.5)"><use href="#safe"/><use href="#lid" class="cap"/></g>
               <g class="cell" data-pos="42" transform="translate(470 238.5)"><use href="#safe"/></g>
               <g class="cell" data-pos="10" transform="translate(190 245.5)"><use href="#safe"/><use href="#lid" class="cap"/></g>
@@ -273,11 +284,11 @@
               <g class="cell" data-pos="32" transform="translate(406 263.5)"><use href="#safe"/></g>
               <g class="cell" data-pos="00" transform="translate(126 270.5)"><use href="#safe"/><use href="#lid" class="cap"/></g>
               <g class="cell" data-pos="43" transform="translate(514 272.5)"><use href="#safe"/></g>
-              <g class="cell risk" data-pos="11" transform="translate(234 279.5)"><use href="#bug" class="flat-bug marked" opacity="0"/><use href="#flagged" class="flag"/></g>
+              <g class="cell risk marked" data-pos="11" transform="translate(234 279.5)"><use href="#bug" class="flat-bug" opacity="0"/><use href="#flagged" class="flag"/><use href="#inspect-socket" class="seat" opacity="0"/></g>
               <g class="cell" data-pos="54" transform="translate(622 281.5)"><use href="#safe"/><use href="#covered-code" class="cap"/></g>
               <g class="cell" data-pos="22" transform="translate(342 288.5)"><use href="#safe"/></g>
               <g class="cell" data-pos="65" transform="translate(730 290.5)"><use href="#safe"/><use href="#lid" class="cap"/></g>
-              <g class="cell risk" data-pos="33" transform="translate(450 297.5)"><use href="#bug" class="flat-bug" opacity="0"/><use href="#flagged" class="flag" opacity="0"/><use href="#inspect-socket" class="origin"/></g>
+              <g class="cell risk inspected" data-pos="33" transform="translate(450 297.5)"><use href="#bug" class="flat-bug" opacity="0"/><use href="#flagged" class="flag" opacity="0"/><use href="#inspect-socket" class="seat"/></g>
               <g class="cell" data-pos="01" transform="translate(170 304.5)"><use href="#safe"/><use href="#lid" class="cap"/></g>
               <g class="cell" data-pos="44" transform="translate(558 306.5)"><use href="#safe"/><use href="#lid" class="cap"/></g>
               <g class="cell" data-pos="12" transform="translate(278 313.5)"><use href="#safe"/></g>
@@ -293,7 +304,7 @@
               <g class="cell" data-pos="35" transform="translate(538 365.5)"><use href="#safe"/></g>
               <g class="cell" data-pos="03" transform="translate(258 372.5)"><use href="#safe"/><use href="#lid" class="cap"/></g>
               <g class="cell" data-pos="46" transform="translate(646 374.5)"><use href="#safe"/><use href="#lid" class="cap"/></g>
-              <g class="cell risk" data-pos="14" transform="translate(366 381.5)"><use href="#bug" class="flat-bug" opacity="0"/><use href="#flagged" class="flag" opacity="0"/><use href="#lid" class="cap"/></g>
+              <g class="cell risk" data-pos="14" transform="translate(366 381.5)"><use href="#bug" class="flat-bug" opacity="0"/><use href="#flagged" class="flag" opacity="0"/><use href="#inspect-socket" class="seat" opacity="0"/><use href="#lid" class="cap"/></g>
               <g class="cell" data-pos="25" transform="translate(474 390.5)"><use href="#safe"/><use href="#lid" class="cap"/></g>
               <g class="cell" data-pos="36" transform="translate(582 399.5)"><use href="#safe"/><use href="#detail-lid" class="cap"/></g>
               <g class="cell" data-pos="04" transform="translate(302 406.5)"><use href="#safe"/><use href="#lid" class="cap"/></g>
@@ -306,13 +317,6 @@
             <use href="#discovery" class="origin" x="450" y="297.5"/>
           </g>
           <g id="inspector" opacity="0" pointer-events="none">
-            <use class="warning" href="#bug"/>
-            <use class="socket" href="#inspect-socket"/>
-            <g class="lift">
-              <use class="clear" href="#check-lift"/>
-              <use class="warning" href="#discovery"/>
-            </g>
-            <use class="clear" href="#safe"/>
             <use href="#focus-tile"/>
           </g>
           <!-- Input stays on a fixed plane as the tiles move. -->
