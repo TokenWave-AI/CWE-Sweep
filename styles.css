@@ -103,20 +103,39 @@ h1 span { color: var(--blue); margin-inline: .05em }
 .watch .icon { width: 22px; height: 22px; stroke-width: 1.5 }
 .watch span, figcaption span { font: 500 .76rem/1.4 var(--mono); color: var(--muted) }
 .minefield { position: relative; width: 113%; margin-left: .5%; aspect-ratio: 900/600 }
-.field { display: block; width: 100%; height: auto; user-select: none }
-.field :is(.cell, #padlock) { cursor: crosshair }
-.selection { opacity: 0; pointer-events: none; color: #164fea }
-.risk .selection { color: #ff5317 }
-.field .cap, .field .shackle { pointer-events: none }
-.field .open .cap { transform: translateY(14px); opacity: 0 }
-.field .target .flag { opacity: 0 }
-.field .target .selection { opacity: 1 }
-.field.unlocked .shackle { transform: translateY(-31px) }
+.field { display: block; width: 100%; height: auto; user-select: none; touch-action: pan-y pinch-zoom }
+.minefield:focus-visible { outline-offset: -5px }
+.js #sweep-plane { cursor: crosshair }
+.field .open .cap, .field.sweeping .origin { opacity: 0 }
+.field .open .cap { transform: translateY(13px) }
+.field .open .flag { opacity: 1 }
+.field .active .flag { opacity: 0 }
+.field .folded .flag { visibility: hidden }
+.field .folded.open .flat-bug, .field .folded .marked { opacity: 1 }
+#inspector { color: #1255ff }
+#inspector.risk { color: #ff5315 }
+#inspector:not(.risk) .warning, #inspector.risk .clear,
+#inspector:not(.risk.inspecting) .socket { display: none }
+#inspector.visible { opacity: 1 }
+#inspector .lift { opacity: 0 }
+#inspector.inspecting .lift { opacity: 1 }
 @media (prefers-reduced-motion: no-preference) {
-  .field :is(.cap, .flag) { transition: transform 245ms ease-out 140ms, opacity 190ms ease-out 140ms }
-  .field .open .cap, .field .target .flag { transition: transform 140ms ease-in var(--delay), opacity 105ms ease-in var(--delay) }
-  .field .shackle { transition: transform 270ms cubic-bezier(.16,.75,.26,1.2) }
-  .field .selection { transition: opacity 120ms ease-out }
+  .field .cap { transition: transform 220ms ease-out, opacity 165ms ease-out }
+  .field .open .cap { transition: transform 115ms ease-in, opacity 105ms ease-out; transition-delay: var(--lag, 0s) }
+  .field .active .cap { transition-delay: 0s }
+  .field .origin { transition: opacity 200ms ease-out 110ms }
+  .field.sweeping .origin { transition-delay: 0s; transition-duration: 95ms }
+  .field .flag { transition: opacity 100ms ease-out }
+  .field .open:not(.active) .flag { animation: plant 240ms cubic-bezier(.2,.8,.32,1.16) both }
+  #inspector.inspecting .lift > use { animation: examine 190ms cubic-bezier(.16,.74,.26,1) both }
+  @keyframes plant {
+    from { opacity: 0; transform: translateY(13px) }
+    to { opacity: 1; transform: none }
+  }
+  @keyframes examine {
+    from { opacity: 0; transform: translateY(42px) }
+    to { opacity: 1; transform: none }
+  }
 }
 
 /* Results */
