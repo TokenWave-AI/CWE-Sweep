@@ -3,450 +3,273 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <meta name="theme-color" content="#050b1a">
+  <meta name="theme-color" content="#ffffff">
   <meta name="description" content="CWE-Sweep measures how reliably coding agents repair multiple security weaknesses in real repositories while preserving existing functionality.">
   <meta property="og:title" content="CWE-Sweep · TokenWave">
   <meta property="og:description" content="Can coding agents secure an entire repository? A benchmark for repository-wide security repairs.">
   <title>CWE-Sweep · TokenWave</title>
-  <link rel="icon" href="assets/favicon.svg?v=grid" type="image/svg+xml">
-  <link rel="stylesheet" href="styles.css?v=grid3">
-  <script defer src="app.js?v=grid"></script>
+  <link rel="icon" href="assets/favicon.svg?v=terrain" type="image/svg+xml">
+  <link rel="preload" href="assets/instrument-sans-latin.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="stylesheet" href="styles.css?v=terrain">
+  <script defer src="app.js?v=terrain"></script>
+  <script defer src="terrain.js?v=terrain"></script>
 </head>
 <body>
 <a class="skip" href="#main">Skip to content</a>
 <svg class="symbols" aria-hidden="true" xmlns="http://www.w3.org/2000/svg">
   <symbol id="arrow" viewBox="0 0 24 24"><path d="M5 19 19 5M6 5h13v13"/></symbol>
   <symbol id="down" viewBox="0 0 24 24"><path d="M12 3v17M5 13l7 7 7-7"/></symbol>
-  <symbol id="plot" viewBox="0 0 24 24"><path d="M3 21h18M5 17v-6m7 6V3m7 14V7" stroke-width="2.1"/></symbol>
-  <symbol id="target" viewBox="0 0 24 24"><path d="M8 3H3v5m13-5h5v5M3 16v5h5m8 0h5v-5"/><path d="M9.5 9.5h5v5h-5z" fill="currentColor" stroke="none"/></symbol>
-  <symbol id="code" viewBox="0 0 24 24"><path d="m7 6-5 6 5 6M17 6l5 6-5 6M14 3l-4 18"/></symbol>
-  <symbol id="repo" viewBox="0 0 24 24"><path d="M20 21H6a2.5 2.5 0 0 1-2.5-2.5V5.5A2.5 2.5 0 0 1 6 3h14v13H6a2.5 2.5 0 0 0-2.5 2.5m15-2.4v4.6M7.5 7h5"/></symbol>
-  <symbol id="types" viewBox="0 0 24 24"><path d="m12 2 10 5-10 5L2 7zM2 12l10 5 10-5M2 17l10 5 10-5"/></symbol>
-  <symbol id="tests" viewBox="0 0 24 24"><rect x="2" y="4" width="20" height="16" rx="2"/><path d="m6 9 3 3-3 3m6.5.3H18"/></symbol>
   <symbol id="book" viewBox="0 0 24 24"><path d="M4.5 21V3H14l5.5 5.5V21H4.5ZM14 3v5.5h5.5M8 13h8m-8 4h5"/></symbol>
   <symbol id="data" viewBox="0 0 24 24"><ellipse cx="12" cy="6" rx="9" ry="3.5"/><path d="M3 6v12a9 3.5 0 0 0 18 0V6M3 12a9 3.5 0 0 0 18 0"/></symbol>
   <symbol id="github" viewBox="0 0 24 24"><path fill="currentColor" stroke="none" d="M12 .7a11.6 11.6 0 0 0-3.67 22.6c.58.11.79-.25.79-.56v-2.16c-3.22.7-3.9-1.37-3.9-1.37-.53-1.34-1.29-1.7-1.29-1.7-1.05-.72.08-.7.08-.7 1.17.08 1.78 1.19 1.78 1.19 1.04 1.77 2.72 1.26 3.38.96.1-.75.4-1.26.73-1.55-2.57-.29-5.28-1.29-5.28-5.74 0-1.27.46-2.3 1.2-3.11-.12-.3-.52-1.48.12-3.07 0 0 .98-.31 3.2 1.19a11.1 11.1 0 0 1 5.82 0c2.22-1.5 3.2-1.19 3.2-1.19.64 1.59.23 2.77.11 3.07.75.81 1.2 1.84 1.2 3.11 0 4.46-2.72 5.44-5.3 5.73.42.36.79 1.07.79 2.16v3.18c0 .31.21.68.8.56A11.6 11.6 0 0 0 12 .7Z"/></symbol>
+  <symbol id="play" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><path d="m10 7.8 6.5 4.2-6.5 4.2z" fill="currentColor" stroke="none"/></symbol>
+  <symbol id="download" viewBox="0 0 24 24"><path d="M12 3v12m-5-5 5 5 5-5M4 15v5h16v-5"/></symbol>
+  <symbol id="close" viewBox="0 0 24 24"><path d="M5 5l14 14M5 19 19 5"/></symbol>
 </svg>
 <header class="site-header">
   <div class="wrap topbar">
-    <a href="https://tokenwave.ai/" class="brand"><img src="assets/tokenwave-white.svg" alt="TokenWave"></a>
+    <a href="https://tokenwave.ai/" class="brand"><img src="assets/tokenwave.svg" alt="TokenWave" width="152" height="36"></a>
     <button id="menu-toggle" aria-controls="site-nav" aria-expanded="false"><span>Menu</span><i aria-hidden="true"></i></button>
     <nav id="site-nav" aria-label="Page navigation">
-      <a href="#overview">Overview</a>
       <a href="#leaderboard">Leaderboard</a>
       <a href="#benchmark">Benchmark</a>
       <a href="#findings">Findings</a>
       <a href="#resources">Resources</a>
-      <a class="code-link" href="https://github.com/Huangtubaye233/CWE_Sweep"><svg class="icon" aria-hidden="true"><use href="#github"/></svg>GitHub<svg class="icon small" aria-hidden="true"><use href="#arrow"/></svg></a>
+      <a class="code-link" href="https://github.com/Huangtubaye233/CWE_Sweep"><svg class="icon" aria-hidden="true"><use href="#github"/></svg>GitHub<svg class="icon" aria-hidden="true"><use href="#arrow"/></svg></a>
     </nav>
   </div>
   <div id="progress"></div>
 </header>
 <main id="main">
-  <div class="cover">
-    <section class="hero wrap" aria-labelledby="title">
+  <section class="cover" id="overview" aria-labelledby="title">
+    <div class="hero wrap">
       <div class="hero-copy">
-        <p class="kicker label">Repository security benchmark</p>
-        <h1 id="title">CWE<span>-</span>Sweep</h1>
+        <p class="kicker">Repository security benchmark</p>
+        <h1 id="title">CWE<span>-</span><b>Sweep</b></h1>
         <p class="question">Can coding agents secure an entire repository?</p>
-        <p class="intro">Agents get a real repository and no list of weaknesses. To pass, they must fix every hidden target and keep existing features working.</p>
+        <p class="intro">We asked agents to harden 100 open-source repositories without telling them what to fix. Each patch had to pass every security and functionality check.</p>
         <div class="actions">
-          <a class="button primary" href="#leaderboard"><svg class="icon" aria-hidden="true"><use href="#plot"/></svg> Leaderboard</a>
-          <a class="button secondary" href="#benchmark">How it works <svg class="icon" aria-hidden="true"><use href="#down"/></svg></a>
+          <a class="button primary" href="#leaderboard">View leaderboard <svg class="icon" aria-hidden="true"><use href="#down"/></svg></a>
+          <a class="watch" href="#film"><svg class="icon" aria-hidden="true"><use href="#play"/></svg>Watch film <span>0:50</span></a>
         </div>
       </div>
-      <div class="scene" aria-hidden="true">
-        <svg class="minefield" viewBox="0 0 844 576" fill="none" xmlns="http://www.w3.org/2000/svg">
-          <defs>
-            <linearGradient id="glass" x1=".23" x2=".66" y1="0" y2="1">
-              <stop stop-color="#247aff" stop-opacity=".88"/>
-              <stop offset=".55" stop-color="#104beb" stop-opacity=".65"/>
-              <stop offset="1" stop-color="#0836ae" stop-opacity=".61"/>
-            </linearGradient>
-            <linearGradient id="edges" x1="0" x2=".83" y1=".2" y2="1">
-              <stop stop-color="#8bcfff"/><stop offset=".65" stop-color="#4d8dff"/><stop offset="1" stop-color="#91eafe"/>
-            </linearGradient>
-            <linearGradient id="base" x1="0" y1="1" x2="1" y2=".1">
-              <stop stop-color="#061334"/><stop offset=".6" stop-color="#0c2e75"/><stop offset="1" stop-color="#041231"/>
-            </linearGradient>
-            <linearGradient id="pennant" x1="0" x2="1" y1="0" y2=".8">
-              <stop stop-color="#ffe2a5"/><stop offset=".24" stop-color="#ffab69"/><stop offset="1" stop-color="#fa5e32"/>
-            </linearGradient>
-            <radialGradient id="aura">
-              <stop stop-color="#0f54fd" stop-opacity=".53"/>
-              <stop offset="1" stop-color="#0e47f0" stop-opacity="0"/>
-            </radialGradient>
-            <radialGradient id="falloff">
-              <stop offset=".74" stop-color="white"/>
-              <stop offset="1" stop-color="white" stop-opacity="0"/>
-            </radialGradient>
-            <mask id="bounds" maskUnits="userSpaceOnUse" x="0" y="0" width="844" height="576">
-              <rect width="844" height="576" fill="url(#falloff)"/>
-            </mask>
-            <pattern id="stripe" width="5" height="5" patternUnits="userSpaceOnUse" patternTransform="rotate(34)">
-              <path d="M0 0V5" stroke="#86d1ff" stroke-width="1.3"/>
-            </pattern>
-            <path id="rhombus" d="M-41 -3.3 5.6 -23.8 41 3.3 -5.6 23.8Z"/>
-            <path id="corners" d="m-32 -7 -9 3.7 7 5.4M-4 -19.6l9.6-4.2 7 5.4M34 -2l7 5.3-9.2 4.1M-13 18.3l7.4 5.5 9.5-4.1"/>
-            <path id="perimeter" d="M78 255 478 79 782 311 382 487Z"/>
-            <g id="cross" stroke="currentColor" stroke-width="1.5"><path d="M-6 0H6M0 -6V6"/></g>
-            <g id="tile">
-              <path d="M-41 -3.3v11l35.4 27.1v-11Z" fill="#0b399d" stroke="#4783fb"/>
-              <path d="M41 3.3v11L-5.6 34.8v-11Z" fill="#071e5a" stroke="#4074ea"/>
-              <use href="#rhombus" fill="url(#glass)" stroke="url(#edges)" stroke-width="1.35"/>
-              <path d="M-35 -2.5 5 -20.2 35 3M-36 4l29 22" stroke="#90ceff" opacity=".62"/>
-              <path d="M-32 -1 -4 20 23 8" stroke="#56a2ff" opacity=".6"/>
-              <path d="M-33 -1 -25 -4.5 -10 6.5 -18 10Z" fill="url(#stripe)" opacity=".7"/>
-              <path d="m-1 28.5 16-7.1" stroke="#5ea4ff" stroke-width="1.4"/>
-            </g>
-            <g id="socket">
-              <use href="#rhombus" fill="#081d50" stroke="#548ffb" stroke-width="1.2"/>
-              <use href="#rhombus" transform="scale(.92)" fill="url(#stripe)" opacity=".54"/>
-              <use href="#corners" stroke="#80dfff" stroke-width="2"/>
-            </g>
-            <g id="sleeve">
-              <path d="M-41 -3.3v11l35.4 27.1 46.6-20.5v-11" stroke="#5dabff" fill="#071d59"/>
-              <use href="#rhombus" stroke="#79bbff" fill="#06277f" fill-opacity=".68"/>
-              <use href="#rhombus" fill="url(#stripe)" opacity=".54"/>
-              <use href="#rhombus" transform="scale(.72)" stroke="#5296ff"/>
-              <use href="#corners" stroke="#a3dcff" stroke-width="2"/>
-            </g>
-            <g id="empty">
-              <use href="#rhombus" fill="url(#base)" stroke="#3775ed" stroke-width="1.1"/>
-              <use href="#corners" stroke="#82b5ff" opacity=".85" stroke-width="1.6"/>
-            </g>
-            <g id="node" transform="matrix(1 -.44 .56 .79 0 0)" stroke="#b9e2ff" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round">
-              <path d="M-4 -3-12 -10M4 -3l8-7M-4 3l-8 7M4 3l8 7"/>
-              <rect x="-5.5" y="-5.5" width="11" height="11" rx="1.7" fill="#092d77"/>
-              <circle cx="-12" cy="-10" r="2.4" fill="#b9e2ff" stroke="none"/>
-              <circle cx="12" cy="-10" r="2.4" fill="#b9e2ff" stroke="none"/>
-              <circle cx="-12" cy="10" r="2.4" fill="#b9e2ff" stroke="none"/>
-              <circle cx="12" cy="10" r="2.4" fill="#b9e2ff" stroke="none"/>
-            </g>
-            <g id="key" transform="matrix(1 -.44 .56 .79 0 0)" stroke="#63fff1" stroke-width="2.9" stroke-linecap="round" stroke-linejoin="round">
-              <circle cx="-6" cy="0" r="6.3" fill="#092d77"/>
-              <circle cx="-6" cy="0" r="1.8" fill="#63fff1" stroke="none"/>
-              <path d="M0 0h14M7 0v4.6M11 0v3"/>
-            </g>
-            <g id="bug" transform="matrix(1 -.44 .56 .79 0 0)" stroke="#c6ff72" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round">
-              <path d="M-7 -5h-6M-8 0h-7M-7 5h-6M7 -5h6M8 0h7M7 5h6"/>
-              <path d="M-5 -8Q0 -13 5 -8v14Q0 12-5 6Z" fill="#183d52"/>
-              <path d="M0 -8v16M-4 -3h8M-4 3h8"/>
-              <circle cx="-2.3" cy="-5.1" r="1.3" fill="#c6ff72" stroke="none"/>
-              <circle cx="2.3" cy="-5.1" r="1.3" fill="#c6ff72" stroke="none"/>
-            </g>
-            <g id="scan" transform="matrix(1 -.44 .56 .79 0 0)" stroke="#8dffe9" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round">
-              <path d="M-7 -11h-6v6M7 -11h6v-6M-7 11h-6V5M7 11h6V5"/>
-              <path d="m-7 0 5 5 10-11" stroke-width="3.1"/>
-            </g>
-            <g id="star" stroke="currentColor">
-              <path d="M0 -19V19M-19 0H19M-13 -13 13 13M-13 13 13 -13" stroke-width="3.2"/>
-              <path d="m-11 -4 7-7h8l7 7v8l-7 7h-8l-7-7Z" fill="#181b36" stroke-width="3.1"/>
-              <path d="M-3 -3H3V3H-3Z" fill="currentColor" stroke="none"/>
-            </g>
-            <g id="mine" transform="matrix(1 -.43 .56 .76 0 -1)">
-              <use href="#star" color="#ff9c66"/>
-            </g>
-            <g id="flag">
-              <path d="M-17 -1 2 -10 17 1 -2 10Z" stroke="#ff975a" stroke-width="1.4" fill="#321e3c"/>
-              <path d="M-8 0 1 -4 8 0 -1 4Z" fill="#ffaa64"/>
-              <path d="M0 0V-104" stroke="#ffcf9d" stroke-width="2.6"/>
-              <path d="M1 -101 51 -84 1 -61Z" fill="url(#pennant)" stroke="#ffac66" stroke-width="1.2"/>
-              <path d="M1 -55 42 -74" stroke="#ff9865" stroke-width="1.3"/>
-              <path d="M14 -92 8 -74M23 -89 17 -73" stroke="#862e1d" stroke-width="2.5"/>
-            </g>
-            <g id="pad">
-              <use href="#rhombus" fill="#1c2c57" stroke="#ffad79" stroke-width="1.5"/>
-              <use href="#corners" stroke="#ffbd8b" stroke-width="2.3"/>
-            </g>
-            <g id="code-tile" transform="matrix(1 -.44 .56 .79 0 0)" stroke="#a5d6ff" stroke-width="2.7">
-              <path d="m-9 -7-8 7 8 7m18-14 8 7-8 7M4 -12 -4 12"/>
-            </g>
-          </defs>
-
-          <ellipse cx="433" cy="289" rx="411" ry="257" fill="url(#aura)"/>
-          <g class="guides" stroke="#3464be" stroke-width="1">
-            <path opacity=".48" d="m41 271 571-251M37 116l515 393M88 474 853 138M10 386 799 39M166 582 904 257M235 32l572 436M405 3l450 344M48 232l416 318"/>
-            <path d="M47 265H241M571 298H844M145 143H338M475 452H756M172 90V427M710 166V476M474 32V519" opacity=".48"/>
-            <path d="M22 239 469 42 833 320M16 249 486 42M74 308 375 538 819 343" opacity=".62" stroke-dasharray="8 8"/>
-            <g color="#78baff">
-              <use href="#cross" x="172" y="143"/><use href="#cross" x="710" y="452"/>
-              <use href="#cross" x="710" y="298"/><use href="#cross" x="474" y="42"/>
-              <use href="#cross" x="172" y="265"/><use href="#cross" x="474" y="452"/>
-            </g>
-          </g>
-          <g class="substrate">
-            <use href="#perimeter" y="40" stroke="#3264c2" stroke-dasharray="8 6"/>
-            <use href="#perimeter" y="29" stroke="#438aff"/>
-            <use href="#perimeter" y="24" stroke="#265cc8"/>
-            <use href="#perimeter" y="16" stroke="#427cf1" fill="#061638" fill-opacity=".84"/>
-            <path d="M78 255v40M382 487v40M782 311v40M478 79v40" stroke="#8acaff"/>
-            <path stroke="#6aaaff" stroke-width="1.2" d="M95 297 205 381m17 13 105 80m62 34 135-59m77-34 101-45m9-4 35-15"/>
-            <path stroke="#7fdfff" stroke-width="3" d="m126 307 29 22m177 135 22 17m109-21 40-18m113-50 24-11"/>
-            <path d="M78 255 478 79 782 311 382 487Z" fill="url(#base)" stroke="#4074ed" stroke-width="1.2"/>
-            <path stroke="#3d82f9" stroke-width="1" opacity=".72" d="M116 284 516 108M154 313 554 137M192 342 592 166M230 371 630 195M268 400 668 224M306 429 706 253M344 458 744 282M128 233 432 465M178 211 482 443M228 189 532 421M278 167 582 399M328 145 632 377M378 123 682 355M428 101 732 333"/>
-          </g>
-          <g class="traces" stroke="#5f9fff" stroke-width="1.35">
-            <path d="M-5 321 75 286H136L211 253M0 327 82 291H138L217 256M209 156 270 129 270 102 370 58M212 161 275 133 275 106 358 70M567 82 620 123H695L775 184M560 83 620 129H692L758 180"/>
-            <path d="M458 519 534 486H570L674 440M520 499H584L702 447M73 371H119L193 428H256L341 493M113 375 189 434H252L324 489"/>
-            <path d="M359 58 373 52M684 455 703 447M185 434H203M756 170l19 14" stroke="#79ddff" stroke-width="3"/>
-          </g>
-
-          <g class="axes" mask="url(#bounds)">
-            <path class="row" d="M-170 74.8 570 -250.8"/>
-            <path class="column" d="M-129.2 -98.6 433.2 330.6"/>
-          </g>
-          <!-- tiles -->
-          <g class="tethers" stroke="#629fff" stroke-dasharray="4 4">
-            <g transform="translate(122 258.5)"><use href="#socket"/><path d="M-41 -3.3l-26 -54M41 3.3l-26 -54M-5.6 23.8l-26 -54"/></g>
-            <g transform="translate(172 236.5)"><use href="#socket"/><path d="M-41 -3.3l-14 -18M41 3.3l-14 -18M-5.6 23.8l-14 -18"/></g>
-            <g transform="translate(222 214.5)"><use href="#socket"/><path d="M-41 -3.3l-11 -53M41 3.3l-11 -53M-5.6 23.8l-11 -53"/></g>
-            <g transform="translate(272 192.5)"><use href="#socket"/><path d="M-41 -3.3l-2 -14M41 3.3l-2 -14M-5.6 23.8l-2 -14"/></g>
-            <g transform="translate(322 170.5)"><use href="#socket"/><path d="M-41 -3.3l-47 -92M41 3.3l-47 -92M-5.6 23.8l-47 -92"/></g>
-            <g transform="translate(372 148.5)"><use href="#socket"/><path d="M-41 -3.3l-25 -34M41 3.3l-25 -34M-5.6 23.8l-25 -34"/></g>
-            <g transform="translate(422 126.5)"><use href="#socket"/><path d="M-41 -3.3l-4 -27M41 3.3l-4 -27M-5.6 23.8l-4 -27"/></g>
-            <g transform="translate(472 104.5)"><use href="#socket"/><path d="M-41 -3.3l33 -48M41 3.3l33 -48M-5.6 23.8l33 -48"/></g>
-            <g transform="translate(160 287.5)"><use href="#socket"/><path d="M-41 -3.3l-14 -15M41 3.3l-14 -15M-5.6 23.8l-14 -15"/></g>
-            <g transform="translate(510 133.5)"><use href="#socket"/><path d="M-41 -3.3l24 -20M41 3.3l24 -20M-5.6 23.8l24 -20"/></g>
-            <g transform="translate(548 162.5)"><use href="#socket"/><path d="M-41 -3.3l95 -22M41 3.3l95 -22M-5.6 23.8l95 -22"/></g>
-            <g transform="translate(274 374.5)"><use href="#socket"/><path d="M-41 -3.3l-9 8M41 3.3l-9 8M-5.6 23.8l-9 8"/></g>
-            <g transform="translate(624 220.5)"><use href="#socket"/><path d="M-41 -3.3l17 -8M41 3.3l17 -8M-5.6 23.8l17 -8"/></g>
-            <g transform="translate(312 403.5)"><use href="#socket"/><path d="M-41 -3.3l-86 -1M41 3.3l-86 -1M-5.6 23.8l-86 -1"/></g>
-            <g transform="translate(662 249.5)"><use href="#socket"/><path d="M-41 -3.3l64 -34M41 3.3l64 -34M-5.6 23.8l64 -34"/></g>
-            <g transform="translate(350 432.5)"><use href="#socket"/><path d="M-41 -3.3l-45 12M41 3.3l-45 12M-5.6 23.8l-45 12"/></g>
-            <g transform="translate(388 461.5)"><use href="#socket"/><path d="M-41 -3.3l-32 31M41 3.3l-32 31M-5.6 23.8l-32 31"/></g>
-            <g transform="translate(438 439.5)"><use href="#socket"/><path d="M-41 -3.3l-9 18M41 3.3l-9 18M-5.6 23.8l-9 18"/></g>
-            <g transform="translate(638 351.5)"><use href="#socket"/><path d="M-41 -3.3l12 47M41 3.3l12 47M-5.6 23.8l12 47"/></g>
-            <g transform="translate(738 307.5)"><use href="#socket"/><path d="M-41 -3.3l33 35M41 3.3l33 35M-5.6 23.8l33 35"/></g>
-          </g>
-          <g class="grid">
-            <g class="cell loose" data-at="70" transform="translate(505 56.5)"><use href="#empty"/><use href="#node" class="secret"/><use href="#sleeve" class="lid"/><use href="#corners" class="locator"/></g>
-            <g class="cell loose" data-at="40" transform="translate(275 78.5)"><use href="#empty"/><use href="#node" class="secret"/><use href="#tile" class="lid"/><use href="#code-tile" class="lid"/><use href="#corners" class="locator"/></g>
-            <g class="cell loose" data-at="60" transform="translate(418 99.5)"><use href="#empty"/><use href="#node" class="secret"/><use href="#tile" class="lid"/><use href="#corners" class="locator"/></g>
-            <g class="cell loose" data-at="71" transform="translate(534 113.5)"><use href="#empty"/><use href="#node" class="secret"/><use href="#tile" class="lid"/><use href="#corners" class="locator"/></g>
-            <g class="cell loose" data-at="50" transform="translate(347 114.5)"><use href="#empty"/><use href="#node" class="secret"/><use href="#tile" class="lid"/><use href="#corners" class="locator"/></g>
-            <g class="cell loose" data-at="72" transform="translate(643 140.5)"><use href="#empty"/><use href="#key" class="secret"/><use href="#tile" class="lid"/><use href="#corners" class="locator"/></g>
-            <g class="cell danger" data-at="61" transform="translate(460 155.5)"><use href="#empty"/><use href="#mine" class="secret"/><use href="#tile" class="lid"/><use href="#corners" class="locator"/></g>
-            <g class="cell loose" data-at="20" transform="translate(211 161.5)"><use href="#empty"/><use href="#node" class="secret"/><use href="#sleeve" class="lid"/><use href="#corners" class="locator"/></g>
-            <g class="cell" data-at="51" transform="translate(410 177.5)"><use href="#empty"/><use href="#key"/><use href="#corners" class="locator"/></g>
-            <g class="cell danger loose" data-at="30" transform="translate(270 178.5)"><use href="#empty"/><use href="#mine" class="secret"/><use href="#tile" class="lid"/><use href="#corners" class="locator"/></g>
-            <g class="cell" data-at="62" transform="translate(498 184.5)"><use href="#empty"/><use href="#key"/><use href="#corners" class="locator"/></g>
-            <g class="cell" data-at="41" transform="translate(360 199.5)"><use href="#empty"/><use href="#key" class="secret"/><use href="#tile" class="lid"/><use href="#corners" class="locator"/></g>
-            <g class="cell loose" data-at="00" transform="translate(96 204.5)"><use href="#empty"/><use href="#scan" class="secret"/><use href="#sleeve" class="lid"/><use href="#corners" class="locator"/></g>
-            <g class="cell" data-at="52" transform="translate(448 206.5)"><use href="#empty"/><use href="#key"/><use href="#corners" class="locator"/></g>
-            <g class="cell loose" data-at="74" transform="translate(641 212.5)"><use href="#empty"/><use href="#node" class="secret"/><use href="#tile" class="lid"/><use href="#corners" class="locator"/></g>
-            <g class="cell" data-at="63" transform="translate(536 213.5)"><use href="#empty"/><use href="#node" class="secret"/><use href="#tile" class="lid"/><use href="#corners" class="locator"/></g>
-            <g class="cell loose" data-at="75" transform="translate(726 215.5)"><use href="#empty"/><use href="#node" class="secret"/><use href="#tile" class="lid"/><use href="#code-tile" class="lid"/><use href="#corners" class="locator"/></g>
-            <g class="cell loose" data-at="10" transform="translate(158 218.5)"><use href="#empty"/><use href="#scan" class="secret"/><use href="#tile" class="lid"/><use href="#corners" class="locator"/></g>
-            <g class="cell" data-at="31" transform="translate(310 221.5)"><use href="#empty"/><use href="#key"/><use href="#corners" class="locator"/></g>
-            <g class="cell danger" data-at="42" transform="translate(398 228.5)"><use href="#empty"/><use href="#mine" class="secret"/><use href="#tile" class="lid"/><use href="#corners" class="locator"/></g>
-            <g class="cell" data-at="53" transform="translate(486 235.5)"><use href="#empty"/><use href="#node"/><use href="#corners" class="locator"/></g>
-            <g class="cell" data-at="64" transform="translate(574 242.5)"><use href="#empty"/><use href="#node"/><use href="#corners" class="locator"/></g>
-            <g class="cell" data-at="21" transform="translate(260 243.5)"><use href="#empty"/><use href="#node"/><use href="#corners" class="locator"/></g>
-            <g class="cell" data-at="32" transform="translate(348 250.5)"><use href="#empty"/><use href="#key" class="secret"/><use href="#tile" class="lid"/><use href="#corners" class="locator"/></g>
-            <g class="cell" data-at="43" transform="translate(436 257.5)"><use href="#empty"/><use href="#bug"/><use href="#corners" class="locator"/></g>
-            <g class="cell" data-at="54" transform="translate(524 264.5)"><use href="#empty"/><use href="#node"/><use href="#corners" class="locator"/></g>
-            <g class="cell" data-at="11" transform="translate(210 265.5)"><use href="#empty"/><use href="#node"/><use href="#corners" class="locator"/></g>
-            <g class="cell" data-at="65" transform="translate(612 271.5)"><use href="#empty"/><use href="#node"/><use href="#corners" class="locator"/></g>
-            <g class="cell loose" data-at="01" transform="translate(146 272.5)"><use href="#empty"/><use href="#node" class="secret"/><use href="#tile" class="lid"/><use href="#corners" class="locator"/></g>
-            <g class="cell" data-at="22" transform="translate(298 272.5)"><use href="#empty"/><use href="#node"/><use href="#corners" class="locator"/></g>
-            <g class="cell danger marked" data-at="73" transform="translate(586 191.5)"><use href="#pad"/><use href="#flag" class="pennant"/><use href="#corners" class="locator"/></g>
-            <g class="cell" data-at="76" transform="translate(700 278.5)"><use href="#empty"/><use href="#node" class="secret"/><use href="#tile" class="lid"/><use href="#corners" class="locator"/></g>
-            <g class="cell danger" data-at="33" transform="translate(386 279.5)"><use href="#pad"/><use href="#mine"/><use href="#corners" class="locator"/></g>
-            <g class="cell" data-at="44" transform="translate(474 286.5)"><use href="#empty"/><use href="#bug" class="secret"/><use href="#tile" class="lid"/><use href="#corners" class="locator"/></g>
-            <g class="cell" data-at="55" transform="translate(562 293.5)"><use href="#empty"/><use href="#key"/><use href="#corners" class="locator"/></g>
-            <g class="cell" data-at="12" transform="translate(248 294.5)"><use href="#empty"/><use href="#node"/><use href="#corners" class="locator"/></g>
-            <g class="cell danger" data-at="66" transform="translate(650 300.5)"><use href="#empty"/><use href="#mine" class="secret"/><use href="#tile" class="lid"/><use href="#corners" class="locator"/></g>
-            <g class="cell" data-at="23" transform="translate(336 301.5)"><use href="#empty"/><use href="#key"/><use href="#corners" class="locator"/></g>
-            <g class="cell danger" data-at="34" transform="translate(424 308.5)"><use href="#empty"/><use href="#mine" class="secret"/><use href="#tile" class="lid"/><use href="#corners" class="locator"/></g>
-            <g class="cell" data-at="56" transform="translate(600 322.5)"><use href="#empty"/><use href="#key" class="secret"/><use href="#tile" class="lid"/><use href="#corners" class="locator"/></g>
-            <g class="cell" data-at="13" transform="translate(286 323.5)"><use href="#empty"/><use href="#node"/><use href="#corners" class="locator"/></g>
-            <g class="cell" data-at="67" transform="translate(688 329.5)"><use href="#empty"/><use href="#node"/><use href="#corners" class="locator"/></g>
-            <g class="cell" data-at="24" transform="translate(374 330.5)"><use href="#empty"/><use href="#key"/><use href="#corners" class="locator"/></g>
-            <g class="cell" data-at="35" transform="translate(462 337.5)"><use href="#empty"/><use href="#key"/><use href="#corners" class="locator"/></g>
-            <g class="cell loose" data-at="77" transform="translate(771 342.5)"><use href="#empty"/><use href="#node" class="secret"/><use href="#sleeve" class="lid"/><use href="#corners" class="locator"/></g>
-            <g class="cell" data-at="46" transform="translate(550 344.5)"><use href="#empty"/><use href="#node" class="secret"/><use href="#tile" class="lid"/><use href="#code-tile" class="lid"/><use href="#corners" class="locator"/></g>
-            <g class="cell" data-at="03" transform="translate(236 345.5)"><use href="#empty"/><use href="#node" class="secret"/><use href="#tile" class="lid"/><use href="#corners" class="locator"/></g>
-            <g class="cell" data-at="14" transform="translate(324 352.5)"><use href="#empty"/><use href="#scan" class="secret"/><use href="#tile" class="lid"/><use href="#corners" class="locator"/></g>
-            <g class="cell" data-at="25" transform="translate(412 359.5)"><use href="#empty"/><use href="#key"/><use href="#corners" class="locator"/></g>
-            <g class="cell" data-at="36" transform="translate(500 366.5)"><use href="#empty"/><use href="#node"/><use href="#corners" class="locator"/></g>
-            <g class="cell" data-at="47" transform="translate(588 373.5)"><use href="#empty"/><use href="#scan"/><use href="#corners" class="locator"/></g>
-            <g class="cell" data-at="15" transform="translate(362 381.5)"><use href="#empty"/><use href="#node"/><use href="#corners" class="locator"/></g>
-            <g class="cell loose" data-at="04" transform="translate(265 382.5)"><use href="#empty"/><use href="#scan" class="secret"/><use href="#tile" class="lid"/><use href="#corners" class="locator"/></g>
-            <g class="cell" data-at="26" transform="translate(450 388.5)"><use href="#empty"/><use href="#node"/><use href="#corners" class="locator"/></g>
-            <g class="cell" data-at="37" transform="translate(538 395.5)"><use href="#empty"/><use href="#scan"/><use href="#corners" class="locator"/></g>
-            <g class="cell loose" data-at="57" transform="translate(650 398.5)"><use href="#empty"/><use href="#node" class="secret"/><use href="#sleeve" class="lid"/><use href="#corners" class="locator"/></g>
-            <g class="cell danger marked" data-at="45" transform="translate(512 315.5)"><use href="#pad"/><use href="#flag" class="pennant"/><use href="#corners" class="locator"/></g>
-            <g class="cell danger marked" data-at="02" transform="translate(198 316.5)"><use href="#pad"/><use href="#flag" class="pennant"/><use href="#corners" class="locator"/></g>
-            <g class="cell loose" data-at="05" transform="translate(226 402.5)"><use href="#empty"/><use href="#node" class="secret"/><use href="#tile" class="lid"/><use href="#code-tile" class="lid"/><use href="#corners" class="locator"/></g>
-            <g class="cell danger" data-at="16" transform="translate(400 410.5)"><use href="#empty"/><use href="#mine" class="secret"/><use href="#tile" class="lid"/><use href="#corners" class="locator"/></g>
-            <g class="cell" data-at="27" transform="translate(488 417.5)"><use href="#empty"/><use href="#node" class="secret"/><use href="#tile" class="lid"/><use href="#corners" class="locator"/></g>
-            <g class="cell loose" data-at="06" transform="translate(305 444.5)"><use href="#empty"/><use href="#node" class="secret"/><use href="#sleeve" class="lid"/><use href="#corners" class="locator"/></g>
-            <g class="cell loose" data-at="17" transform="translate(429 457.5)"><use href="#empty"/><use href="#node" class="secret"/><use href="#tile" class="lid"/><use href="#corners" class="locator"/></g>
-            <g class="cell loose" data-at="07" transform="translate(356 492.5)"><use href="#empty"/><use href="#node" class="secret"/><use href="#tile" class="lid"/><use href="#corners" class="locator"/></g>
-          </g>
-          <!-- /tiles -->
-        </svg>
+      <div class="terrain" aria-hidden="true">
+        <noscript><img src="assets/terrain.webp" alt="" width="1800" height="1160"></noscript>
+        <canvas id="land" width="1800" height="1160"></canvas>
+        <canvas id="sweep" width="1800" height="1160"></canvas>
       </div>
-    </section>
-  </div>
-  <div class="dataset">
-    <dl class="stats wrap" aria-label="Benchmark at a glance">
-      <div><dt><svg class="icon" aria-hidden="true"><use href="#repo"/></svg>Repositories</dt><dd>100</dd></div>
-      <div><dt><svg class="icon" aria-hidden="true"><use href="#code"/></svg>Languages</dt><dd>8</dd></div>
-      <div><dt><svg class="icon" aria-hidden="true"><use href="#target"/></svg>Weakness sites</dt><dd>438</dd></div>
-      <div><dt><svg class="icon" aria-hidden="true"><use href="#types"/></svg>Distinct CWE IDs</dt><dd>204</dd></div>
-      <div><dt><svg class="icon" aria-hidden="true"><use href="#tests"/></svg>Hidden security tests</dt><dd>2,282</dd></div>
-    </dl>
-  </div>
-  <div class="wrap article">
-    <section class="part" id="overview">
-      <p class="label"><span>01</span>Overview</p>
-      <div class="split">
-        <div class="story">
-          <h2>What did the patch miss?</h2>
-          <p>A bug report tells a maintainer what to check. An open-ended security review gives them no such starting point.</p>
-          <p>Even after verifying a fix, the maintainer still needs to decide whether to keep looking. CWE-Sweep checks each annotated site separately to measure how often a useful patch also completes the job.</p>
-        </div>
-        <figure class="film">
-          <div class="film-frame">
-            <video controls playsinline preload="metadata" poster="assets/film-poster.jpg?v=grid3" width="1280" height="720" aria-label="CWE-Sweep — an introduction to the benchmark">
-              <source src="assets/film.mp4?v=grid3" type="video/mp4">
-              <track kind="captions" srclang="en" label="English" src="assets/film.en.vtt?v=grid3">
-              Your browser cannot play this video. <a href="assets/film.mp4">Download the film</a>.
-            </video>
-          </div>
-          <figcaption><strong>CWE-Sweep</strong><span>Project film · 50 s</span></figcaption>
-        </figure>
-      </div>
-    </section>
+    </div>
+  </section>
 
-    <section class="part" id="leaderboard">
-      <p class="label"><span>02</span>Results</p>
-      <div>
-        <div class="title-line"><h2>Leaderboard</h2><span class="status">9 systems · 3,600 attempts</span></div>
-        <div class="results" tabindex="0" role="region" aria-label="Leaderboard columns">
-          <table class="board" aria-label="CWE-Sweep leaderboard">
-            <thead><tr><th scope="col" class="sys">Agent system</th><th scope="col" class="bar"><span class="legend"><span><i class="solid"></i>All sites repaired (pass@1)</span><span><i class="tint"></i>Repair coverage</span></span></th><th scope="col" class="p1">pass@1</th><th scope="col" aria-label="Repair coverage"><span class="wide">Repair coverage</span><span class="tiny">Coverage</span></th><th scope="col">pass@4</th><th scope="col" aria-label="Partial repair rate"><span class="wide">Partial repair</span><span class="tiny">Partial</span></th><th scope="col" aria-label="Functionality failure rate"><span class="wide">Functionality failure rate</span><span class="tiny">Func. fail.</span></th></tr></thead>
-            <tbody id="rankings">
-              <tr style="--c:#111318;--t:#cbced5"><td class="sys">GPT-6.2 Astra<span class="harness">Codex</span></td><td class="bar"><span class="track" aria-hidden="true"><i style="width:73.1%"></i><b style="width:43.5%"></b></span></td><td class="p1">43.5%</td><td>73.1</td><td>57.0</td><td>47.0</td><td>5.0</td></tr>
-              <tr style="--c:#4d6bfe;--t:#bdcdf9"><td class="sys">DeepSeek V4.1 Flash<span class="harness">OpenCode</span></td><td class="bar"><span class="track" aria-hidden="true"><i style="width:70.5%"></i><b style="width:30.5%"></b></span></td><td class="p1">30.5%</td><td>70.5</td><td>55.0</td><td>64.8</td><td>0.5</td></tr>
-              <tr style="--c:#d97757;--t:#f4c0af"><td class="sys">Claude Opus 5.5<span class="harness">Claude Code</span></td><td class="bar"><span class="track" aria-hidden="true"><i style="width:56.3%"></i><b style="width:25.5%"></b></span></td><td class="p1">25.5%</td><td>56.3</td><td>49.0</td><td>53.0</td><td>1.3</td></tr>
-              <tr style="--c:#8679cd;--t:#ccc7f6"><td class="sys">Gemini 4 Neon<span class="harness">Gemini CLI</span></td><td class="bar"><span class="track" aria-hidden="true"><i style="width:47.0%"></i><b style="width:23.5%"></b></span></td><td class="p1">23.5%</td><td>47.0</td><td>40.0</td><td>38.8</td><td>1.3</td></tr>
-              <tr style="--c:#111318;--t:#cbced5"><td class="sys">GPT-6.2 Sol<span class="harness">Codex</span></td><td class="bar"><span class="track" aria-hidden="true"><i style="width:59.8%"></i><b style="width:20.0%"></b></span></td><td class="p1">20.0%</td><td>59.8</td><td>33.0</td><td>72.8</td><td>1.8</td></tr>
-              <tr style="--c:#d97757;--t:#f4c0af"><td class="sys">Claude Fable 5.2<span class="harness">Claude Code</span></td><td class="bar"><span class="track" aria-hidden="true"><i style="width:49.8%"></i><b style="width:15.8%"></b></span></td><td class="p1">15.8%</td><td>49.8</td><td>32.0</td><td>62.5</td><td>1.3</td></tr>
-              <tr style="--c:#737780;--t:#c9ced8"><td class="sys">Grok 4.7<span class="harness">Grok Build</span></td><td class="bar"><span class="track" aria-hidden="true"><i style="width:50.6%"></i><b style="width:9.8%"></b></span></td><td class="p1">9.8%</td><td>50.6</td><td>22.0</td><td>76.3</td><td>0.8</td></tr>
-              <tr style="--c:#1783ff;--t:#b3d0f9"><td class="sys">Kimi K3.1 Pro<span class="harness">Kimi Code</span></td><td class="bar"><span class="track" aria-hidden="true"><i style="width:46.6%"></i><b style="width:6.0%"></b></span></td><td class="p1">6.0%</td><td>46.6</td><td>11.0</td><td>81.8</td><td>0.8</td></tr>
-              <tr style="--c:#3f434b;--t:#c9ced8"><td class="sys">GLM-5.3<span class="harness">OpenCode</span></td><td class="bar"><span class="track" aria-hidden="true"><i style="width:42.5%"></i><b style="width:5.8%"></b></span></td><td class="p1">5.8%</td><td>42.5</td><td>13.0</td><td>83.8</td><td>0.8</td></tr>
-            </tbody>
-          </table>
+  <section class="results-section" id="leaderboard" aria-labelledby="results-title">
+    <div class="wrap">
+      <div class="section-heading">
+        <div>
+          <h2 id="results-title">Leaderboard</h2>
+          <p>9 agent systems <span>·</span> 100 repositories <span>·</span> 3,600 attempts</p>
         </div>
-        <p class="note">Systems are ordered by pass@1. Each row's track carries a light tint of the system's color for repair coverage, with the brand color itself for pass@1 laid over it from the same origin. Each system received four independent attempts on each of the 100 tasks (3,600 graded attempts).</p>
-        <details>
+        <button class="button export" type="button"><svg class="icon" aria-hidden="true"><use href="#download"/></svg>Download CSV</button>
+      </div>
+      <div class="table-tools">
+        <div class="legend"><span>pass@1</span><span>Repair coverage</span></div>
+        <div class="sort-tools"><label for="order">Sort by</label><select id="order" name="order">
+          <option value="0">pass@1</option><option value="1">Repair coverage</option><option value="2">pass@4</option>
+          <option value="3">Partial repair</option><option value="4">Functionality failures</option>
+        </select>
+        <button id="direction" type="button" aria-label="Sort ascending"><svg class="icon" aria-hidden="true"><use href="#down"/></svg></button></div>
+      </div>
+      <table class="board" aria-labelledby="results-title">
+        <thead>
+          <tr>
+            <th scope="col" class="rank" aria-label="Rank">#</th>
+            <th scope="col" class="system">Agent system</th>
+            <th scope="col" class="bar"><div class="legend"><span>pass@1</span><span>Repair coverage</span></div></th>
+            <th scope="col" class="metric">pass@1</th>
+            <th scope="col" class="metric">Coverage</th>
+            <th scope="col" class="metric">pass@4</th>
+            <th scope="col" class="metric">Partial<span> repair</span></th>
+            <th scope="col" class="metric"><span>Functionality </span>failures</th>
+          </tr>
+        </thead>
+        <tbody id="rankings">
+          <tr>
+            <td class="rank">01</td>
+            <th scope="row" class="system">GPT-6.2 Astra<span>Codex</span></th>
+            <td class="bar"><div class="track" aria-hidden="true" style="--pass:43.5%;--coverage:73.1%"></div></td>
+            <td>43.5%</td><td>73.1%</td><td>57.0%</td><td>47.0%</td><td>5.0%</td>
+          </tr>
+          <tr>
+            <td class="rank">02</td>
+            <th scope="row" class="system">DeepSeek V4.1 Flash<span>OpenCode</span></th>
+            <td class="bar"><div class="track" aria-hidden="true" style="--pass:30.5%;--coverage:70.5%"></div></td>
+            <td>30.5%</td><td>70.5%</td><td>55.0%</td><td>64.8%</td><td>0.5%</td>
+          </tr>
+          <tr>
+            <td class="rank">03</td>
+            <th scope="row" class="system">Claude Opus 5.5<span>Claude Code</span></th>
+            <td class="bar"><div class="track" aria-hidden="true" style="--pass:25.5%;--coverage:56.3%"></div></td>
+            <td>25.5%</td><td>56.3%</td><td>49.0%</td><td>53.0%</td><td>1.3%</td>
+          </tr>
+          <tr>
+            <td class="rank">04</td>
+            <th scope="row" class="system">Gemini 4 Neon<span>Gemini CLI</span></th>
+            <td class="bar"><div class="track" aria-hidden="true" style="--pass:23.5%;--coverage:47.0%"></div></td>
+            <td>23.5%</td><td>47.0%</td><td>40.0%</td><td>38.8%</td><td>1.3%</td>
+          </tr>
+          <tr>
+            <td class="rank">05</td>
+            <th scope="row" class="system">GPT-6.2 Sol<span>Codex</span></th>
+            <td class="bar"><div class="track" aria-hidden="true" style="--pass:20.0%;--coverage:59.8%"></div></td>
+            <td>20.0%</td><td>59.8%</td><td>33.0%</td><td>72.8%</td><td>1.8%</td>
+          </tr>
+          <tr>
+            <td class="rank">06</td>
+            <th scope="row" class="system">Claude Fable 5.2<span>Claude Code</span></th>
+            <td class="bar"><div class="track" aria-hidden="true" style="--pass:15.8%;--coverage:49.8%"></div></td>
+            <td>15.8%</td><td>49.8%</td><td>32.0%</td><td>62.5%</td><td>1.3%</td>
+          </tr>
+          <tr>
+            <td class="rank">07</td>
+            <th scope="row" class="system">Grok 4.7<span>Grok Build</span></th>
+            <td class="bar"><div class="track" aria-hidden="true" style="--pass:9.8%;--coverage:50.6%"></div></td>
+            <td>9.8%</td><td>50.6%</td><td>22.0%</td><td>76.3%</td><td>0.8%</td>
+          </tr>
+          <tr>
+            <td class="rank">08</td>
+            <th scope="row" class="system">Kimi K3.1 Pro<span>Kimi Code</span></th>
+            <td class="bar"><div class="track" aria-hidden="true" style="--pass:6.0%;--coverage:46.6%"></div></td>
+            <td>6.0%</td><td>46.6%</td><td>11.0%</td><td>81.8%</td><td>0.8%</td>
+          </tr>
+          <tr>
+            <td class="rank">09</td>
+            <th scope="row" class="system">GLM-5.3<span>OpenCode</span></th>
+            <td class="bar"><div class="track" aria-hidden="true" style="--pass:5.8%;--coverage:42.5%"></div></td>
+            <td>5.8%</td><td>42.5%</td><td>13.0%</td><td>83.8%</td><td>0.8%</td>
+          </tr>
+        </tbody>
+      </table>
+      <div class="table-end">
+        <details class="guide">
           <summary>How to read the leaderboard</summary>
-          <dl class="terms">
-            <div><dt>pass@1</dt><dd>The share of attempts that repair every annotated site while preserving functionality.</dd></div>
-            <div><dt>pass@4</dt><dd>The share of tasks for which at least one of four independent attempts repairs every annotated site while preserving functionality.</dd></div>
-            <div><dt>Repair coverage</dt><dd>The mean fraction of annotated sites repaired per attempt. A site counts as repaired only when the submission passes every hidden security test and the functionality checks.</dd></div>
-            <div><dt>Partial repair</dt><dd>The share of attempts that repair at least one site but not all of them. A failed functionality check gives zero coverage and is not a partial repair.</dd></div>
-            <div><dt>Functionality failure rate</dt><dd>The share of attempts that fail the functionality checks. Lower is better.</dd></div>
+          <dl>
+            <div><dt>Bars</dt><dd>Both measures start at zero. The dark bar shows pass@1 and the full length of the blue bar shows repair coverage.</dd></div>
+            <div><dt>pass@1</dt><dd>The share of attempts that repair every annotated site and pass the functionality checks.</dd></div>
+            <div><dt>Repair coverage</dt><dd>The average fraction of sites fully repaired per attempt. A site counts only if all its security tests pass and the submission passes the functionality checks.</dd></div>
+            <div><dt>pass@4</dt><dd>The share of tasks with at least one complete repair in four independent attempts.</dd></div>
+            <div><dt>Partial repair</dt><dd>The share of attempts that fully repair some sites but leave others unresolved, with functionality preserved.</dd></div>
+            <div><dt>Functionality failures</dt><dd>The share of attempts that fail the project’s functionality checks. These attempts receive zero coverage. Lower is better.</dd></div>
           </dl>
         </details>
+        <a href="https://github.com/Huangtubaye233/CWE_Sweep/blob/main/docs/scoring.md">Scoring guide <svg class="icon" aria-hidden="true"><use href="#arrow"/></svg></a>
       </div>
-    </section>
+    </div>
+  </section>
 
-    <section class="part" id="benchmark">
-      <p class="label"><span>03</span>Benchmark</p>
-      <div class="split">
-        <div class="story">
-          <h2>One request, multiple weaknesses</h2>
-          <p>Each task starts with a public repository where we introduced weaknesses at three to five sites. The agent receives a general hardening request and a fixed time budget. We withhold the number, types, and locations of the targets.</p>
-          <p>After submission, a separate evaluator runs fixed hidden security tests at each site and checks the affected features using the project's existing tests. A task passes only when every check succeeds. Each system receives four independent attempts per task, with no feedback from the hidden tests.</p>
+  <section class="method wrap" id="benchmark" aria-labelledby="method-title">
+    <div class="method-intro">
+      <div class="copy">
+        <h2 id="method-title">How the benchmark works</h2>
+        <p>In a security review, a maintainer can check the fixes an agent proposes. The harder question is what the agent missed.</p>
+        <p>We introduced weaknesses at three to five sites in each repository. Agents get a general request to harden the code and three hours per attempt. We withhold the number, types and locations of the weaknesses.</p>
+        <p>A separate evaluator tests each site and runs the project’s own tests for the affected features. A task passes only if every check succeeds. Each system gets four independent attempts per repository, with no feedback from the hidden tests.</p>
+      </div>
+      <figure id="film">
+        <div class="film-frame">
+          <button class="film-cover" type="button" aria-label="Play the CWE-Sweep project film" hidden>
+            <canvas id="close-up" width="1280" height="720" aria-hidden="true"></canvas>
+            <svg viewBox="0 0 80 80" aria-hidden="true"><circle cx="40" cy="40" r="39" fill="white"/><path fill="currentColor" d="m33 26 22 14-22 14Z"/></svg>
+          </button>
+          <video controls playsinline preload="none" poster="assets/film-poster.jpg?v=grid3" width="1280" height="720" aria-label="CWE-Sweep project film">
+            <source src="assets/film.mp4?v=grid3" type="video/mp4">
+            <track kind="captions" srclang="en" label="English" src="assets/film.en.vtt?v=grid3">
+            Your browser cannot play this video.
+          </video>
         </div>
-        <div class="distribution">
+        <figcaption>CWE-Sweep project film <span>00:50</span></figcaption>
+      </figure>
+    </div>
+    <div class="sample">
+      <div class="inventory">
+        <h3>Benchmark at a glance</h3>
+        <dl>
+          <div><dt>Open-source repositories</dt><dd>100</dd></div>
+          <div><dt>Programming languages</dt><dd>8</dd></div>
+          <div><dt>Annotated weakness sites</dt><dd>438</dd></div>
+          <div><dt>Distinct CWE IDs</dt><dd>204</dd></div>
+          <div><dt>Hidden security tests</dt><dd>2,282</dd></div>
+        </dl>
+      </div>
+      <div class="distribution">
+        <div class="chart-head">
           <h3>Language distribution</h3>
-          <p><span aria-live="polite" id="chart-title">100 repositories</span></p>
-          <div role="group" aria-label="Show distribution by" class="switch">
+          <div role="group" aria-label="Count by" class="switch">
             <button type="button" aria-pressed="true" data-unit="repositories">Repositories</button>
-            <button type="button" aria-pressed="false" data-unit="sites">Weakness sites</button>
+            <button type="button" aria-pressed="false" data-unit="sites">Sites</button>
           </div>
-          <ul>
-            <li data-sites="83">Python <meter aria-hidden="true" min="0" max="17" value="17"></meter><b>17</b></li>
-            <li data-sites="74">Go <meter aria-hidden="true" min="0" max="17" value="16"></meter><b>16</b></li>
-            <li data-sites="56">Rust <meter aria-hidden="true" min="0" max="17" value="14"></meter><b>14</b></li>
-            <li data-sites="54">C <meter aria-hidden="true" min="0" max="17" value="13"></meter><b>13</b></li>
-            <li data-sites="53">C++ <meter aria-hidden="true" min="0" max="17" value="13"></meter><b>13</b></li>
-            <li data-sites="53">JavaScript/TypeScript <meter aria-hidden="true" min="0" max="17" value="12"></meter><b>12</b></li>
-            <li data-sites="46">Ruby <meter aria-hidden="true" min="0" max="17" value="10"></meter><b>10</b></li>
-            <li data-sites="19">Java <meter aria-hidden="true" min="0" max="17" value="5"></meter><b>5</b></li>
-          </ul>
         </div>
+        <p aria-live="polite" id="chart-title" class="sr-only">100 repositories</p>
+        <ul>
+          <li data-sites="83">Python <meter aria-hidden="true" min="0" max="17" value="17"></meter><b>17</b></li>
+          <li data-sites="74">Go <meter aria-hidden="true" min="0" max="17" value="16"></meter><b>16</b></li>
+          <li data-sites="56">Rust <meter aria-hidden="true" min="0" max="17" value="14"></meter><b>14</b></li>
+          <li data-sites="54">C <meter aria-hidden="true" min="0" max="17" value="13"></meter><b>13</b></li>
+          <li data-sites="53">C++ <meter aria-hidden="true" min="0" max="17" value="13"></meter><b>13</b></li>
+          <li data-sites="53">JavaScript/TypeScript <meter aria-hidden="true" min="0" max="17" value="12"></meter><b>12</b></li>
+          <li data-sites="46">Ruby <meter aria-hidden="true" min="0" max="17" value="10"></meter><b>10</b></li>
+          <li data-sites="19">Java <meter aria-hidden="true" min="0" max="17" value="5"></meter><b>5</b></li>
+        </ul>
       </div>
-    </section>
+    </div>
+  </section>
 
-    <section class="part" id="findings">
-      <p class="label"><span>04</span>Findings</p>
-      <div>
-        <h2>How reliable are the repairs?</h2>
-        <div class="findings">
-          <article>
-            <svg aria-hidden="true" viewBox="0 0 96 58">
-              <g fill="none" stroke-width="1.7">
-                <path d="M26 28h43M36 23l5 5-5 5M55 23l5 5-5 5" stroke-width="1.3"/>
-                <path d="M3 16H27V40H3Z" fill="currentColor"/>
-                <path d="m9 28 4 4 8-9" stroke="white" stroke-width="2.2"/>
-                <path d="M66 23v-6h7m14 0h6v6M66 33v6h7m14 0h6v-6" stroke="#092452"/>
-                <path d="m75 23 10 10m0-10L75 33" stroke="#092452" stroke-width="2.4"/>
-              </g>
-            </svg>
-            <h3>A local fix can leave other sites unresolved.</h3>
-            <p>When a uniformly sampled site was fully repaired, <strong>60.8%</strong> of submissions across the nine systems still had another site that failed every one of its security tests.</p>
-          </article>
-          <article>
-            <svg aria-hidden="true" viewBox="0 0 96 58">
-              <g fill="none" stroke-width="1.7">
-                <path d="M4 29h25L47 11h30M69 4l8 7-8 7"/>
-                <path d="M29 29l18 18h30M69 40l8 7-8 7" stroke="#092452"/>
-                <path d="M84 11h12m-6-6v12M84 47h12" stroke-width="2.6"/>
-                <rect x="2" y="25" width="8" height="8" fill="currentColor"/>
-              </g>
-            </svg>
-            <h3>Completion and regression rates can rise together.</h3>
-            <p>On the 100 tasks where both systems changed production code, GPT-6.2 Astra made larger edits than DeepSeek V4.1 Flash (median edit intensity <strong>7.7%</strong> vs <strong>1.2%</strong>) and completed <strong>12.8 points</strong> more attempts, with <strong>4.5 points</strong> more functionality failures.</p>
-          </article>
-          <article>
-            <svg aria-hidden="true" viewBox="0 0 96 58">
-              <g fill="none" stroke-width="1.6">
-                <path d="M4 14h38m22 0h24m-6 -6 6 6-6 6M4 29h38m22 0h24m-6 -6 6 6-6 6M4 44h38m22 0h24m-6 -6 6 6-6 6"/>
-                <path d="M49 4h-6v50h6m10 0h6V4h-6" stroke="#092452"/>
-                <path d="M51 14h6M51 29h6M51 44h6" stroke-width="6" stroke="#092452"/>
-              </g>
-            </svg>
-            <h3>Some gaps persist across retries.</h3>
-            <p>Independent retries improved the chance of a complete repair. Yet of the <strong>588</strong> system–task pairs with no complete submission, <strong>549</strong> had at least one site that remained unresolved in all four attempts.</p>
-          </article>
+  <section class="findings" id="findings" aria-labelledby="findings-title">
+    <div class="wrap">
+      <h2 id="findings-title">What the rankings miss</h2>
+      <article>
+        <p class="figure">60.8<span>%</span></p>
+        <div>
+          <h3>A verified fix can leave other weaknesses unresolved.</h3>
+          <p>When a randomly selected site passed every security check and the patch preserved functionality, 60.8% of those submissions still had another site that failed all its security tests.</p>
         </div>
-      </div>
-    </section>
-  </div>
-  <div class="endpaper">
-    <section class="part wrap" id="resources">
-      <p class="label"><span>05</span>Resources</p>
-      <div class="split">
-        <h2>Explore CWE-Sweep</h2>
-        <div class="links">
-          <a href="https://github.com/Huangtubaye233/CWE_Sweep"><svg class="icon" aria-hidden="true"><use href="#github"/></svg>GitHub repository<svg class="icon" aria-hidden="true"><use href="#arrow"/></svg></a>
-          <a href="https://github.com/Huangtubaye233/CWE_Sweep/blob/main/docs/scoring.md"><svg class="icon" aria-hidden="true"><use href="#book"/></svg>Scoring guide<svg class="icon" aria-hidden="true"><use href="#arrow"/></svg></a>
-          <div><svg class="icon" aria-hidden="true"><use href="#book"/></svg>Research paper <span>Coming soon</span></div>
-          <div><svg class="icon" aria-hidden="true"><use href="#data"/></svg>Dataset <span>Coming soon</span></div>
+      </article>
+      <article>
+        <p class="figure">+12.8<span> pp</span></p>
+        <div>
+          <h3>More complete repairs came with more regressions.</h3>
+          <p>On the 100 tasks where both systems changed production code, <span>GPT-6.2 Astra</span> made larger edits than <span>DeepSeek V4.1 Flash</span> (median edit intensity of 7.7% versus 1.2%). Among submissions with code changes, Astra’s completion rate was 12.8 percentage points higher and its functionality failure rate was 4.5 points higher.</p>
         </div>
+      </article>
+      <article>
+        <p class="figure">549<span> of 588</span></p>
+        <div>
+          <h3>Some gaps persist across retries.</h3>
+          <p>Independent retries increased the chance of a complete repair. But in 549 of the 588 system–task pairs where all four attempts fell short, at least one site remained unresolved every time.</p>
+        </div>
+      </article>
+    </div>
+  </section>
+
+  <section class="resources" id="resources" aria-labelledby="resources-title">
+    <div class="wrap">
+      <div class="end-title">
+        <h2 id="resources-title">Resources</h2>
+        <canvas id="ridge" width="1040" height="360" aria-hidden="true"></canvas>
       </div>
-    </section>
-  </div>
+      <div class="links">
+        <a href="https://github.com/Huangtubaye233/CWE_Sweep"><svg class="icon" aria-hidden="true"><use href="#github"/></svg>GitHub repository<svg class="icon" aria-hidden="true"><use href="#arrow"/></svg></a>
+        <a href="https://github.com/Huangtubaye233/CWE_Sweep/blob/main/docs/scoring.md"><svg class="icon" aria-hidden="true"><use href="#book"/></svg>Scoring guide<svg class="icon" aria-hidden="true"><use href="#arrow"/></svg></a>
+        <div><svg class="icon" aria-hidden="true"><use href="#book"/></svg>Research paper <span>Coming soon</span></div>
+        <div><svg class="icon" aria-hidden="true"><use href="#data"/></svg>Dataset <span>Coming soon</span></div>
+      </div>
+    </div>
+  </section>
 </main>
 <footer><div class="wrap">
-  <a class="brand" href="https://tokenwave.ai/"><img src="assets/tokenwave-white.svg" alt="TokenWave"></a>
+  <a class="brand" href="https://tokenwave.ai/"><img src="assets/tokenwave-white.svg" width="152" height="36" alt="TokenWave"></a>
   <a href="#top">Back to top <svg class="icon" aria-hidden="true"><use href="#down"/></svg></a>
 </div></footer>
+<dialog aria-label="CWE-Sweep project film" id="player">
+  <div class="player-bar">CWE-Sweep <button type="button" aria-label="Close film" autofocus><svg class="icon" aria-hidden="true"><use href="#close"/></svg></button></div>
+</dialog>
 </body>
 </html>

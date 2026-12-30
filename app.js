@@ -12,6 +12,9 @@
   document.addEventListener("click", (event) => {
     if (nav.classList.contains("open") && !event.target.closest("header")) menu(false);
   });
+  document.addEventListener("focusin", (event) => {
+    if (nav.classList.contains("open") && !event.target.closest("header")) menu(false);
+  });
   document.addEventListener("keydown", (event) => {
     if (event.key === "Escape" && nav.classList.contains("open")) {
       menu(false);
@@ -70,111 +73,86 @@
   }
 })();
 
+
+// Desktop and mobile sort the same rows. The original source order breaks ties.
 (() => {
-  const board = document.querySelector(".minefield");
-  const scene = board.parentElement;
-  const cells = Array.from(board.querySelectorAll(".cell"), element => {
-    const [col, row] = Array.from(element.dataset.at, Number);
-    const {e: x, f: y} = element.transform.baseVal.getItem(0).matrix;
-    return {element, col, row, x, y, flag: element.classList.contains("marked")};
+  const rankings = document.getElementById('rankings');
+  const rows = Array.from(rankings.rows);
+  const headers = Array.from(document.querySelectorAll('.metric'));
+  const order = document.getElementById('order');
+  const direction = document.getElementById('direction');
+  const metrics = Array.from(order.options, option => option.textContent);
+  let selected = 0, ascending = false;
+
+  function sort(index, reverse = index === selected) {
+    ascending = reverse ? !ascending : index === 4;
+    selected = index;
+    order.value = String(index);
+    direction.classList.toggle('ascending', ascending);
+    direction.setAttribute('aria-label', ascending ? 'Sort descending' : 'Sort ascending');
+    headers.forEach(header => header.removeAttribute('aria-sort'));
+    headers[index].setAttribute('aria-sort', ascending ? 'ascending' : 'descending');
+    const score = row => parseFloat(row.cells[index + 3].textContent);
+    const sorted = [...rows].sort((a, b) => (score(a) - score(b)) * (ascending ? 1 : -1));
+    sorted.forEach((row, rank) => {
+      row.cells[0].textContent = String(rank + 1).padStart(2, '0');
+      row.querySelector('.selected')?.classList.remove('selected');
+      row.cells[index + 3].classList.add('selected');
+    });
+    rankings.replaceChildren(...sorted);
+  }
+  headers.forEach((header, i) => {
+    header.setAttribute('aria-label', metrics[i]);
+    const button = document.createElement('button');
+    const label = document.createElement('span');
+    label.append(...header.childNodes);
+    button.type = 'button';
+    button.setAttribute('aria-label', `Sort by ${metrics[i]}`);
+    button.append(label, direction.firstElementChild.cloneNode(true));
+    button.addEventListener('click', () => sort(i));
+    header.append(button);
   });
+  order.addEventListener('change', () => sort(Number(order.value)));
+  direction.addEventListener('click', () => sort(selected));
+  sort(0, false);
 
-  const row = board.querySelector(".row");
-  const column = board.querySelector(".column");
-  let current = null;
-  function reveal(active) {
-    if (active === current) return;
-    current = active;
-    scene.classList.toggle("inspecting", !!active);
-    if (active) {
-      const i = active.row + .5;
-      const j = active.col + .5;
-      row.setAttribute("transform", `translate(${78 + 38*i} ${255 + 29*i})`);
-      column.setAttribute("transform", `translate(${78 + 50*j} ${255 - 22*j})`);
+  document.querySelector('.export').addEventListener('click', () => {
+    const data = [['Agent system', 'Harness', ...metrics.map(metric => `${metric} (%)`)]];
+    for (const row of rankings.rows) {
+      const system = row.cells[1];
+      const scores = Array.from(row.cells).slice(3).map(cell => cell.textContent.replace('%', ''));
+      data.push([system.firstChild.textContent, system.lastElementChild.textContent, ...scores]);
     }
-    for (const cell of cells) {
-      const aligned = active && (cell.col === active.col || cell.row === active.row);
-      cell.element.classList.toggle("aligned", !!aligned);
-      const nearby = active && Math.abs(cell.col - active.col) <= 1 && Math.abs(cell.row - active.row) <= 1;
-      cell.element.classList.toggle("focus", active === cell);
-      cell.element.classList.toggle("near", !!nearby && active !== cell);
-    }
-  }
+    const csv = data.map(row => row.map(cell => `"${cell.replaceAll('"', '""')}"`).join(',')).join('\r\n');
+    const url = URL.createObjectURL(new Blob([csv], {type: 'text/csv;charset=utf-8'}));
+    const link = document.createElement('a');
+    link.href = url;
+    link.download = 'CWE-Sweep-leaderboard.csv';
+    link.click();
+    setTimeout(() => URL.revokeObjectURL(url), 1000);
+  });
+})();
 
-  // Map to the drawing, not the animated faces. Include the upright flag in the hit area.
-  function locate(event) {
-    const p = new DOMPoint(event.clientX, event.clientY).matrixTransform(board.getScreenCTM().inverse());
-    let nearest = null;
-    let distance = 1.6;
-    for (const cell of cells) {
-      const dx = p.x - cell.x;
-      const dy = p.y - cell.y;
-      if (cell.flag && ((Math.abs(dx) < 5 && dy > -104 && dy < 0) ||
-          (dx >= 0 && dx <= 51 && dy > -101 + dx/3 && dy < -61 - dx*.45))) {
-        return cell;
-      }
-      // Inverse of the two cell directions (50, -22) and (38, 29).
-      const d = Math.max(Math.abs(29*dx - 38*dy), Math.abs(22*dx + 50*dy)) / 1143;
-      if (d < distance) {
-        distance = d;
-        nearest = cell;
-      }
-    }
-    return nearest;
-  }
-
-  let frame = 0;
-  let pointer;
-  function inspect(event) {
-    if (event.pointerType === "touch") return;
-    if (observer) stopPreview();
-    pointer = event;
-    if (!frame) frame = requestAnimationFrame(() => {
-      frame = 0;
-      reveal(locate(pointer));
+// Open the same player from the cover and the article. Without JS the film plays inline.
+(() => {
+  const dialog = document.getElementById('player');
+  if (!dialog.showModal) return;
+  const video = document.querySelector('.film-frame video');
+  const cover = document.querySelector('.film-cover');
+  dialog.append(video);
+  cover.hidden = false;
+  for (const trigger of [document.querySelector('.watch'), cover]) {
+    trigger.setAttribute('aria-haspopup', 'dialog');
+    trigger.addEventListener('click', event => {
+      if (event.ctrlKey || event.metaKey || event.shiftKey || event.altKey) return;
+      event.preventDefault();
+      dialog.showModal();
+      video.play().catch(() => { /* Native controls remain available. */ });
     });
   }
-  function clear() {
-    cancelAnimationFrame(frame);
-    frame = 0;
-    pointer = null;
-    reveal(null);
-  }
-  board.addEventListener("pointerenter", inspect, {passive:true});
-  board.addEventListener("pointermove", inspect, {passive:true});
-  board.addEventListener("pointerleave", clear);
-  board.addEventListener("pointercancel", clear);
-  window.addEventListener("blur", clear);
-  window.addEventListener("resize", clear);
-  window.addEventListener("scroll", () => {
-    if (pointer) clear();
-  }, {passive:true});
-
-  // Give touch-only screens one short preview without taking over any scroll gestures.
-  const preview = matchMedia("(hover:none) and (prefers-reduced-motion:no-preference)");
-  let timer;
-  let observer;
-  function stopPreview() {
-    observer?.disconnect();
-    observer = null;
-    clearTimeout(timer);
-  }
-  if (preview.matches && "IntersectionObserver" in window) {
-    observer = new IntersectionObserver(([entry]) => {
-      if (!observer || entry.intersectionRatio < .35) return;
-      observer?.disconnect();
-      const path = ["23", "33", "43", "53", "63"];
-      function next() {
-        const key = path.shift();
-        reveal(cells.find(cell => cell.element.dataset.at === key) || null);
-        if (key) timer = setTimeout(next, 490);
-      }
-      timer = setTimeout(next, 650);
-    }, {threshold:.35});
-    observer.observe(board);
-    preview.addEventListener("change", () => {
-      stopPreview();
-      clear();
-    });
-  }
+  dialog.querySelector('button').addEventListener('click', () => dialog.close());
+  dialog.addEventListener('click', event => {
+    if (event.target === dialog) dialog.close();
+  });
+  dialog.addEventListener('close', () => video.pause());
 })();
