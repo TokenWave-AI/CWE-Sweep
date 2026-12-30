@@ -8,11 +8,11 @@
   <meta property="og:title" content="CWE-Sweep · TokenWave">
   <meta property="og:description" content="Can coding agents secure an entire repository? A benchmark for repository-wide security repairs.">
   <title>CWE-Sweep · TokenWave</title>
-  <link rel="icon" href="assets/favicon.svg?v=terrain" type="image/svg+xml">
-  <link rel="preload" href="assets/instrument-sans-latin.woff2" as="font" type="font/woff2" crossorigin>
-  <link rel="stylesheet" href="styles.css?v=terrain">
-  <script defer src="app.js?v=terrain"></script>
-  <script defer src="terrain.js?v=terrain"></script>
+  <link rel="icon" href="assets/favicon.svg?v=field" type="image/svg+xml">
+  <link rel="preload" href="assets/tektur-latin.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="stylesheet" href="styles.css?v=field">
+  <script defer src="app.js?v=field"></script>
+  <script defer src="sweep.js?v=field"></script>
 </head>
 <body>
 <a class="skip" href="#main">Skip to content</a>
@@ -53,10 +53,227 @@
           <a class="watch" href="#film"><svg class="icon" aria-hidden="true"><use href="#play"/></svg>Watch film <span>0:50</span></a>
         </div>
       </div>
-      <div class="terrain" aria-hidden="true">
-        <noscript><img src="assets/terrain.webp" alt="" width="1800" height="1160"></noscript>
-        <canvas id="land" width="1800" height="1160"></canvas>
-        <canvas id="sweep" width="1800" height="1160"></canvas>
+      <div class="minefield" aria-hidden="true">
+        <svg class="field" viewBox="0 0 900 600" aria-hidden="true" xmlns="http://www.w3.org/2000/svg">
+          <defs>
+            <radialGradient id="grid-fade"><stop offset=".54" stop-color="white"/><stop offset="1" stop-color="white" stop-opacity="0"/></radialGradient>
+            <mask id="board-fade" maskUnits="userSpaceOnUse" x="0" y="0" width="900" height="600"><ellipse cx="452" cy="305" rx="448" ry="288" fill="url(#grid-fade)"/></mask>
+            <filter id="base-shadow" x="-15%" y="-30%" width="130%" height="170%"><feGaussianBlur stdDeviation="12"/></filter>
+            <path id="cross" d="M-5 0H5M0 -5V5" fill="none" stroke="#92b4ff" stroke-width="1.6"/>
+            <circle id="via" r="3.6" fill="white" stroke="#759ffc" stroke-width="1.5"/>
+            <g id="socket"><ellipse rx="4.1" ry="2.3" fill="#6e9fff"/><ellipse rx="2.25" ry="1.35" fill="#0c42c4"/></g>
+            <!-- Each tile is 64,-25 by 44,34 in the board plane. -->
+            <g id="recess">
+              <path d="M-53 -4.5 10 -29 53 4.5 -10 29Z" fill="#d2e2ff" stroke="#447af3" stroke-width="1"/>
+              <path d="M-50 -2.5 10 -26 50 5 -10 28Z" fill="#f7faff"/>
+            </g>
+            <g id="lid" stroke-linejoin="round">
+              <path d="M-51 -20.5 -51 -7 -10 24.5 51 .5V-11L10 -44Z" fill="#0a41d3" stroke="#0a41d3" stroke-width="1.4"/>
+              <path d="M-51 -20.5 -10 11V24.5L-51 -7Z" fill="#5992ff"/>
+              <path d="M-51 -20.5 10 -44 51 -12.5 -10 11.5Z" fill="#7eb0ff" stroke="#184bde" stroke-width="1.35"/>
+              <path d="M-51 -20.5 -10 11.5 51 -12.5 43 -14 -9 5 -44 -21Z" fill="#164bdb"/>
+              <path d="M-51 -20.5 -10 11.5 -9 5 -44 -21Z" fill="#397eff"/>
+              <path d="M-44 -21 10 -42 45 -15 -9 6Z" fill="#1d60ff" stroke="#a4c6ff" stroke-width="1.2"/>
+              <path d="M-51 -20.5 -10 11.5 51 -12.5M-10 11.5V24" fill="none" stroke="#96beff" stroke-width="1.3"/>
+            </g>
+            <!-- Linear marks use a 24-unit grid, projected onto the tile. -->
+            <g id="detail-lid">
+              <use href="#lid"/>
+              <path d="M-29 -19l8 -3M-25 -16l8 -3M-21 -13l8 -3" fill="none" stroke="#9abcff" stroke-width="1.8"/>
+            </g>
+            <g id="verified" transform="matrix(1.45 -.57 1 .79 -29.4 -6.5)">
+              <path d="m3 12 6 6 12-13" stroke="#235afb" stroke-width="3.2" fill="none" stroke-linecap="square"/>
+            </g>
+            <g id="source-file" transform="matrix(1.38 -.54 .95 .74 -27.96 -6)">
+              <path d="M5 6 -1 12 5 18M19 6 25 12 19 18M15 2 9 22" stroke="#4883ee" stroke-width="2.7" fill="none"/>
+            </g>
+            <g id="threat" transform="matrix(1.47 -.57 1.01 .79 -29.75 -7.6)">
+              <path d="M7 1 10 4M17 1 14 4M1 6 5 10H19L23 6M0 14H24M1 22 6 18H18L23 22" fill="none" stroke="#f44d13" stroke-width="2.5"/>
+              <path d="M7 7V5L10 3H14L17 5V7ZM5 8H19V18L15 22H9L5 18Z" fill="#ff5118"/>
+              <path d="M12 12V21" stroke="white" stroke-width="1.5"/>
+            </g>
+            <g id="safe"><use href="#recess"/><use href="#verified"/></g>
+            <g id="code"><use href="#recess"/><use href="#source-file"/></g>
+            <g id="bug"><use href="#recess"/><path d="M-50 -2.5 10 -26 50 5 -10 28Z" fill="#ffebe1"/><use href="#threat"/></g>
+            <g id="flagged">
+              <path d="M-53 -4.5 10 -29 53 4.5 -10 29Z" fill="#ffebe1" stroke="#ff541a" stroke-width="2"/>
+              <path d="M-42 -4 10 -24 41 2 -10 22Z" fill="none" stroke="#ff8247" stroke-width="1.7"/>
+              <path d="M-23 -7V-2L-4 12 22 2V-3Z" fill="#b52f0b"/>
+              <path d="M-23 -7 3 -17 22 -3 -4 7Z" fill="#ff5b1e"/>
+              <ellipse cy="-5" rx="7" ry="4" fill="#9e2806"/>
+              <path d="M0 -7V-86" stroke="white" stroke-width="7"/>
+              <path d="M0 -5V-85" stroke="#182344" stroke-width="4.2"/>
+              <path d="M2 -85 57 -69 2 -46Z" fill="#ff5018" stroke="white" stroke-width="2.4"/>
+              <path d="M2 -85 57 -69 2 -46Z" fill="#ff5018"/>
+              <path d="M2 -46V-85L12 -82 12 -50Z" fill="#ea3e09"/>
+              <path d="M20 -74V-64M20 -61V-58" stroke="white" stroke-width="3.5"/>
+              <path d="M-2 -88H2V-83H-2Z" fill="#182344"/>
+            </g>
+            <path id="hit" d="M-53 -14 10 -38 53 -5 -10 20Z" fill="transparent"/>
+            <path id="selection" d="M-51 -5 10 -29 51 3 -10 27Z" fill="none" stroke="currentColor" stroke-width="4"/>
+          </defs>
+          <g id="field-art" stroke-linejoin="round">
+            <g fill="none" stroke="#d1dfff" stroke-width="1.1" mask="url(#board-fade)">
+              <path d="M-208 305 624 -20"/>
+              <path d="M-188 246 384 688"/>
+              <path d="M-164 339 668 14"/>
+              <path d="M-124 221 448 663"/>
+              <path d="M-120 373 712 48"/>
+              <path d="M-60 196 512 638"/>
+              <path d="M-76 407 756 82"/>
+              <path d="M4 171 576 613"/>
+              <path d="M-32 441 800 116"/>
+              <path d="M68 146 640 588"/>
+              <path d="M12 475 844 150"/>
+              <path d="M132 121 704 563"/>
+              <path d="M56 509 888 184"/>
+              <path d="M196 96 768 538"/>
+              <path d="M100 543 932 218"/>
+              <path d="M260 71 832 513"/>
+              <path d="M144 577 976 252"/>
+              <path d="M324 46 896 488"/>
+              <path d="M188 611 1020 286"/>
+              <path d="M388 21 960 463"/>
+              <path d="M232 645 1064 320"/>
+              <path d="M452 -4 1024 438"/>
+              <path d="M276 679 1108 354"/>
+              <path d="M516 -29 1088 413"/>
+            </g>
+              <use href="#cross" x="28" y="264"/><use href="#cross" x="176" y="155"/><use href="#cross" x="96" y="391"/>
+              <use href="#cross" x="184" y="459"/><use href="#cross" x="272" y="527"/><use href="#cross" x="552" y="520"/>
+              <use href="#cross" x="744" y="445"/><use href="#cross" x="872" y="395"/><use href="#cross" x="848" y="302"/>
+              <use href="#cross" x="760" y="234"/><use href="#cross" x="672" y="166"/><use href="#cross" x="476" y="89"/>
+              <use href="#cross" x="648" y="73"/>
+              <path d="M182.4 275.35 114.2 222.65 123.2 196.1 165.44 179.6" fill="none" stroke="#8fb3ff" stroke-width="1.25"/><use href="#via" x="165.44" y="179.6"/>
+              <path d="M196 259.8 138.8 215.6 143.6 201.44 198.64 179.94" fill="none" stroke="#8fb3ff" stroke-width="1.25"/><use href="#via" x="198.64" y="179.94"/>
+              <path d="M150.56 277.55 105.68 242.87" fill="none" stroke="#8fb3ff" stroke-width="1.25"/><use href="#via" x="105.68" y="242.87"/>
+              <path d="M187 368.25 145.4 384.5 137.4 408.1 166 430.2" fill="none" stroke="#8fb3ff" stroke-width="1.25"/><use href="#via" x="166" y="430.2"/>
+              <path d="M208.48 373.68 165.6 390.43 159.8 407.54 199.4 438.14" fill="none" stroke="#8fb3ff" stroke-width="1.25"/><use href="#via" x="199.4" y="438.14"/>
+              <path d="M277.28 449.18 219.68 471.68" fill="none" stroke="#8fb3ff" stroke-width="1.25"/><use href="#via" x="219.68" y="471.68"/>
+              <path d="M562.2 170.5 655 134.25 697.56 138.1 728.36 161.9" fill="none" stroke="#8fb3ff" stroke-width="1.25"/><use href="#via" x="728.36" y="161.9"/>
+              <path d="M578.28 175.48 655.72 145.23 688.12 147.93 730.8 180.91" fill="none" stroke="#8fb3ff" stroke-width="1.25"/><use href="#via" x="730.8" y="180.91"/>
+              <path d="M581.56 185.46 649.4 158.96" fill="none" stroke="#8fb3ff" stroke-width="1.25"/><use href="#via" x="649.4" y="158.96"/>
+              <path d="M746.12 312.62 824.84 281.87 835.64 250.01 811.88 231.65" fill="none" stroke="#8fb3ff" stroke-width="1.25"/><use href="#via" x="811.88" y="231.65"/>
+              <path d="M734.68 303.78 804.44 276.53 811.64 255.29 780.4 231.15" fill="none" stroke="#8fb3ff" stroke-width="1.25"/><use href="#via" x="780.4" y="231.15"/>
+              <path d="M629.04 433.6 661.16 458.42 696.8 461.39 787.04 426.14" fill="none" stroke="#8fb3ff" stroke-width="1.25"/><use href="#via" x="787.04" y="426.14"/>
+              <path d="M645.88 426.51 671.84 446.57 698.84 448.82 751.96 428.07" fill="none" stroke="#8fb3ff" stroke-width="1.25"/><use href="#via" x="751.96" y="428.07"/>
+              <path d="M746.16 387.85 775.64 410.63" fill="none" stroke="#8fb3ff" stroke-width="1.25"/><use href="#via" x="775.64" y="410.63"/>
+              <path d="M433.2 510.1 458.72 529.82" fill="none" stroke="#8fb3ff" stroke-width="1.25"/><use href="#via" x="458.72" y="529.82"/>
+            <g id="board-plate">
+              <path d="M66.6 306.55 521 129.05 833.4 370.45 379 547.95Z" fill="#86a7fb" opacity=".28" filter="url(#base-shadow)"/>
+              <path d="M63.36 288.28 378.4 531.72 378.4 538.72 63.36 295.28Z" fill="#dbe7ff" stroke="#2258db" stroke-width="1.5"/>
+              <path d="M378.4 531.72 836.64 352.72 836.64 359.72 378.4 538.72Z" fill="#abc5ff" stroke="#2258db" stroke-width="1.5"/>
+              <path d="M63.36 288.28 521.6 109.28 836.64 352.72 378.4 531.72Z" fill="#fbfdff" stroke="#2258db" stroke-width="1.5"/>
+              <path d="M72 280 380 518 380 527 72 289Z" fill="#1144d2" stroke="#0835b7" stroke-width="1.6"/>
+              <path d="M380 518 828 343 828 352 380 527Z" fill="#092989" stroke="#0835b7" stroke-width="1.6"/>
+              <path d="M72 280 520 105 828 343 380 518Z" fill="#0735c6" stroke="#0835b7" stroke-width="1.6"/>
+              <path d="M81.24 289.14 81.24 294.14M85.2 292.2 85.2 297.2M89.16 295.26 89.16 300.26M93.12 298.32 93.12 303.32M97.08 301.38 97.08 306.38M101.04 304.44 101.04 309.44M105 307.5 105 312.5" fill="none" stroke="#76a8ff" stroke-width="1.85"/>
+              <path d="M125.24 323.14 125.24 328.14M129.2 326.2 129.2 331.2M133.16 329.26 133.16 334.26M137.12 332.32 137.12 337.32M141.08 335.38 141.08 340.38M145.04 338.44 145.04 343.44M149 341.5 149 346.5" fill="none" stroke="#76a8ff" stroke-width="1.85"/>
+              <path d="M213.24 391.14 213.24 396.14M217.2 394.2 217.2 399.2M221.16 397.26 221.16 402.26M225.12 400.32 225.12 405.32M229.08 403.38 229.08 408.38M233.04 406.44 233.04 411.44M237 409.5 237 414.5" fill="none" stroke="#76a8ff" stroke-width="1.85"/>
+              <path d="M257.24 425.14 257.24 430.14M261.2 428.2 261.2 433.2M265.16 431.26 265.16 436.26M269.12 434.32 269.12 439.32M273.08 437.38 273.08 442.38M277.04 440.44 277.04 445.44M281 443.5 281 448.5" fill="none" stroke="#76a8ff" stroke-width="1.85"/>
+              <path d="M345.24 493.14 345.24 498.14M349.2 496.2 349.2 501.2M353.16 499.26 353.16 504.26M357.12 502.32 357.12 507.32M361.08 505.38 361.08 510.38M365.04 508.44 365.04 513.44M369 511.5 369 516.5" fill="none" stroke="#76a8ff" stroke-width="1.85"/>
+              <path d="M393.44 514.75 393.44 519.75M399.2 512.5 399.2 517.5M404.96 510.25 404.96 515.25M410.72 508 410.72 513M416.48 505.75 416.48 510.75M422.24 503.5 422.24 508.5M428 501.25 428 506.25" fill="none" stroke="#a0c5ff" stroke-width="2.6"/>
+              <path d="M457.44 489.75 457.44 494.75M463.2 487.5 463.2 492.5M468.96 485.25 468.96 490.25M474.72 483 474.72 488M480.48 480.75 480.48 485.75M486.24 478.5 486.24 483.5M492 476.25 492 481.25" fill="none" stroke="#a0c5ff" stroke-width="2.6"/>
+              <path d="M585.44 439.75 585.44 444.75M591.2 437.5 591.2 442.5M596.96 435.25 596.96 440.25M602.72 433 602.72 438M608.48 430.75 608.48 435.75M614.24 428.5 614.24 433.5M620 426.25 620 431.25" fill="none" stroke="#a0c5ff" stroke-width="2.6"/>
+              <path d="M649.44 414.75 649.44 419.75M655.2 412.5 655.2 417.5M660.96 410.25 660.96 415.25M666.72 408 666.72 413M672.48 405.75 672.48 410.75M678.24 403.5 678.24 408.5M684 401.25 684 406.25" fill="none" stroke="#a0c5ff" stroke-width="2.6"/>
+              <path d="M777.44 364.75 777.44 369.75M783.2 362.5 783.2 367.5M788.96 360.25 788.96 365.25M794.72 358 794.72 363M800.48 355.75 800.48 360.75M806.24 353.5 806.24 358.5M812 351.25 812 356.25" fill="none" stroke="#a0c5ff" stroke-width="2.6"/>
+              <path d="M60.12 268.01 377.8 513.49 377.8 525.49 60.12 280.01Z" fill="#c0d6ff" stroke="#214fe3" stroke-width="1.55"/>
+              <path d="M377.8 513.49 839.88 332.99 839.88 344.99 377.8 525.49Z" fill="#7da7ff" stroke="#214fe3" stroke-width="1.55"/>
+              <path d="M60.12 268.01 522.2 87.51 839.88 332.99 377.8 513.49Z" fill="#f1f7ff" stroke="#214fe3" stroke-width="1.55"/>
+              <path d="M55.8 264.65 377 512.85 377 518.85 55.8 270.65Z" fill="#ecf4ff" stroke="#2158e6" stroke-width="1.25"/>
+              <path d="M377 512.85 844.2 330.35 844.2 336.35 377 518.85Z" fill="#dceaff" stroke="#2158e6" stroke-width="1.25"/>
+              <path d="M55.8 264.65 523 82.15 844.2 330.35 377 512.85Z" fill="#fff" stroke="#2158e6" stroke-width="1.25"/>
+              <use href="#socket" x="66.12" y="265.48"/>
+              <use href="#socket" x="378.96" y="507.22"/>
+              <use href="#socket" x="521.04" y="87.78"/>
+              <use href="#socket" x="833.88" y="329.52"/>
+              <path d="M72 266 520 91 828 329 380 504Z" fill="#8fb3ff" stroke="#2d61df" stroke-width="1.4"/>
+            </g>
+            <!-- Grid coordinates are column, row. Project by (64, -25) and (44, 34), then draw back to front. -->
+            <g id="matrix">
+              <g class="cell" data-pos="60" transform="translate(510 120.5)"><use href="#safe"/><use href="#lid" class="cap"/><use href="#hit"/><use href="#selection" class="selection"/></g>
+              <g class="cell risk" data-pos="50" transform="translate(446 145.5)"><use href="#bug"/><use href="#lid" class="cap"/><use href="#hit"/><use href="#selection" class="selection"/></g>
+              <g class="cell" data-pos="61" transform="translate(554 154.5)"><use href="#safe"/><use href="#detail-lid" class="cap"/><use href="#hit"/><use href="#selection" class="selection"/></g>
+              <g class="cell" data-pos="40" transform="translate(382 170.5)"><use href="#safe"/><use href="#lid" class="cap"/><use href="#hit"/><use href="#selection" class="selection"/></g>
+              <g class="cell" data-pos="51" transform="translate(490 179.5)"><use href="#safe"/><use href="#lid" class="cap"/><use href="#hit"/><use href="#selection" class="selection"/></g>
+              <g class="cell" data-pos="62" transform="translate(598 188.5)"><use href="#safe"/><use href="#lid" class="cap"/><use href="#hit"/><use href="#selection" class="selection"/></g>
+              <g class="cell risk" data-pos="30" transform="translate(318 195.5)"><use href="#bug"/><use href="#selection" class="selection"/></g>
+              <g class="cell" data-pos="41" transform="translate(426 204.5)"><use href="#safe"/><use href="#lid" class="cap"/><use href="#hit"/><use href="#selection" class="selection"/></g>
+              <g class="cell" data-pos="52" transform="translate(534 213.5)"><use href="#recess"/><use href="#selection" class="selection"/></g>
+              <g class="cell" data-pos="20" transform="translate(254 220.5)"><use href="#safe"/><use href="#lid" class="cap"/><use href="#hit"/><use href="#selection" class="selection"/></g>
+              <g class="cell risk" data-pos="63" transform="translate(642 222.5)"><use href="#bug"/><use href="#flagged" class="flag"/><use href="#selection" class="selection"/></g>
+              <g class="cell" data-pos="31" transform="translate(362 229.5)"><use href="#safe"/><use href="#lid" class="cap"/><use href="#hit"/><use href="#selection" class="selection"/></g>
+              <g class="cell" data-pos="42" transform="translate(470 238.5)"><use href="#recess"/><use href="#selection" class="selection"/></g>
+              <g class="cell" data-pos="10" transform="translate(190 245.5)"><use href="#safe"/><use href="#lid" class="cap"/><use href="#hit"/><use href="#selection" class="selection"/></g>
+              <g class="cell" data-pos="53" transform="translate(578 247.5)"><use href="#code"/><use href="#selection" class="selection"/></g>
+              <g class="cell" data-pos="21" transform="translate(298 254.5)"><use href="#safe"/><use href="#selection" class="selection"/></g>
+              <g class="cell" data-pos="64" transform="translate(686 256.5)"><use href="#safe"/><use href="#lid" class="cap"/><use href="#hit"/><use href="#selection" class="selection"/></g>
+              <g class="cell" data-pos="32" transform="translate(406 263.5)"><use href="#recess"/><use href="#selection" class="selection"/></g>
+              <g class="cell risk" data-pos="00" transform="translate(126 270.5)"><use href="#bug"/><use href="#lid" class="cap"/><use href="#hit"/><use href="#selection" class="selection"/></g>
+              <g class="cell" data-pos="43" transform="translate(514 272.5)"><use href="#recess"/><use href="#selection" class="selection"/></g>
+              <g class="cell risk" data-pos="11" transform="translate(234 279.5)"><use href="#bug"/><use href="#flagged" class="flag"/><use href="#selection" class="selection"/></g>
+              <g class="cell" data-pos="54" transform="translate(622 281.5)"><use href="#safe"/><use href="#detail-lid" class="cap"/><use href="#hit"/><use href="#selection" class="selection"/></g>
+              <g class="cell" data-pos="22" transform="translate(342 288.5)"><use href="#safe"/><use href="#detail-lid" class="cap"/><use href="#hit"/><use href="#selection" class="selection"/></g>
+              <g class="cell" data-pos="65" transform="translate(730 290.5)"><use href="#safe"/><use href="#lid" class="cap"/><use href="#hit"/><use href="#selection" class="selection"/></g>
+              <g class="cell" data-pos="33" transform="translate(450 297.5)"><use href="#recess"/><use href="#selection" class="selection"/></g>
+              <g class="cell" data-pos="01" transform="translate(170 304.5)"><use href="#safe"/><use href="#lid" class="cap"/><use href="#hit"/><use href="#selection" class="selection"/></g>
+              <g class="cell" data-pos="44" transform="translate(558 306.5)"><use href="#safe"/><use href="#selection" class="selection"/></g>
+              <g class="cell" data-pos="12" transform="translate(278 313.5)"><use href="#safe"/><use href="#selection" class="selection"/></g>
+              <g class="cell risk" data-pos="55" transform="translate(666 315.5)"><use href="#bug"/><use href="#lid" class="cap"/><use href="#hit"/><use href="#selection" class="selection"/></g>
+              <g class="cell" data-pos="23" transform="translate(386 322.5)"><use href="#recess"/><use href="#selection" class="selection"/></g>
+              <g class="cell" data-pos="66" transform="translate(774 324.5)"><use href="#safe"/><use href="#lid" class="cap"/><use href="#hit"/><use href="#selection" class="selection"/></g>
+              <g class="cell" data-pos="34" transform="translate(494 331.5)"><use href="#recess"/><use href="#selection" class="selection"/></g>
+              <g class="cell" data-pos="02" transform="translate(214 338.5)"><use href="#safe"/><use href="#lid" class="cap"/><use href="#hit"/><use href="#selection" class="selection"/></g>
+              <g class="cell risk" data-pos="45" transform="translate(602 340.5)"><use href="#bug"/><use href="#selection" class="selection"/></g>
+              <g class="cell risk" data-pos="13" transform="translate(322 347.5)"><use href="#bug"/><use href="#selection" class="selection"/></g>
+              <g class="cell" data-pos="56" transform="translate(710 349.5)"><use href="#safe"/><use href="#lid" class="cap"/><use href="#hit"/><use href="#selection" class="selection"/></g>
+              <g class="cell" data-pos="24" transform="translate(430 356.5)"><use href="#recess"/><use href="#selection" class="selection"/></g>
+              <g class="cell" data-pos="35" transform="translate(538 365.5)"><use href="#code"/><use href="#selection" class="selection"/></g>
+              <g class="cell" data-pos="03" transform="translate(258 372.5)"><use href="#safe"/><use href="#lid" class="cap"/><use href="#hit"/><use href="#selection" class="selection"/></g>
+              <g class="cell" data-pos="46" transform="translate(646 374.5)"><use href="#safe"/><use href="#detail-lid" class="cap"/><use href="#hit"/><use href="#selection" class="selection"/></g>
+              <g class="cell" data-pos="14" transform="translate(366 381.5)"><use href="#safe"/><use href="#selection" class="selection"/></g>
+              <g class="cell" data-pos="25" transform="translate(474 390.5)"><use href="#safe"/><use href="#lid" class="cap"/><use href="#hit"/><use href="#selection" class="selection"/></g>
+              <g class="cell" data-pos="36" transform="translate(582 399.5)"><use href="#safe"/><use href="#selection" class="selection"/></g>
+              <g class="cell" data-pos="04" transform="translate(302 406.5)"><use href="#safe"/><use href="#lid" class="cap"/><use href="#hit"/><use href="#selection" class="selection"/></g>
+              <g class="cell" data-pos="15" transform="translate(410 415.5)"><use href="#code"/><use href="#selection" class="selection"/></g>
+              <g class="cell risk" data-pos="26" transform="translate(518 424.5)"><use href="#bug"/><use href="#lid" class="cap"/><use href="#hit"/><use href="#selection" class="selection"/></g>
+              <g class="cell risk" data-pos="05" transform="translate(346 440.5)"><use href="#bug"/><use href="#detail-lid" class="cap"/><use href="#hit"/><use href="#selection" class="selection"/></g>
+              <g class="cell risk" data-pos="16" transform="translate(454 449.5)"><use href="#bug"/><use href="#flagged" class="flag"/><use href="#selection" class="selection"/></g>
+              <g class="cell" data-pos="06" transform="translate(390 474.5)"><use href="#safe"/><use href="#lid" class="cap"/><use href="#hit"/><use href="#selection" class="selection"/></g>
+            </g>
+            <!-- The padlock is built in its own vertical plane. -->
+            <g id="padlock" transform="translate(391 336) skewY(-21.34)">
+              <path d="M-39 -54H104L168 10 10 10 -49 -47Z" fill="#1c4aab" opacity=".22"/>
+              <path d="M-48 -60V-142L-36 -154H80L128 -106H12L0 -94V-12Z" stroke="#0635bd" stroke-width="2.5" fill="#6199ff"/>
+              <path d="M-48 -142 -36 -154H80L128 -106H12L0 -94Z" fill="#c7dfff"/>
+              <path d="M-41 -121V-63L-10 -33V-91Z" fill="#1b5bfa"/>
+              <path d="M-35 -105L-17 -87M-35 -96L-17 -78M-35 -87L-17 -69" stroke="#95bdff" stroke-width="2.6"/>
+              <path d="M-36 -154H80L128 -106H12Z" fill="#ddeaff" stroke="#144deb" stroke-width="1.8"/>
+              <g stroke="#184ff2" stroke-width="2" fill="#1546d8">
+                <ellipse rx="18" ry="10" cx="3" cy="-129"/>
+                <ellipse rx="18" ry="10" cx="88" cy="-129"/>
+              </g>
+              <path d="M-15 -135V-182Q-15 -251 45 -251T105 -182V-134Z" fill="transparent"/>
+              <path d="M3 -126V-164" stroke="#0a3ee0" stroke-width="30"/>
+              <path d="M1 -127V-164" stroke="#6499ff" stroke-width="23"/>
+              <path d="M-2 -128V-164" stroke="#c5dfff" stroke-width="16"/>
+              <path d="M-5 -129V-164" stroke="white" stroke-width="7"/>
+              <g class="shackle" fill="none" stroke-linejoin="round">
+                <path d="M3 -126V-180Q3 -226 45.5 -226T88 -180V-126" stroke="#0a3ee0" stroke-width="30"/>
+                <path d="M1 -127V-182Q1 -228 43.5 -228T86 -182V-127" stroke="#6499ff" stroke-width="23"/>
+                <path d="M-2 -128V-185Q-2 -231 40.5 -231T83 -185V-128" stroke="#c5dfff" stroke-width="16"/>
+                <path d="M-5 -129V-188Q-5 -233 37.5 -233T80 -188V-129" stroke="white" stroke-width="7"/>
+              </g>
+              <path d="M-15 -130V-123Q3 -107 21 -123V-130Q3 -114 -15 -130M70 -130V-123Q88 -107 106 -123V-130Q88 -114 70 -130" fill="#2c69ff" stroke="#0634bf" stroke-width="1.7"/>
+              <path d="M-15 -130Q3 -114 21 -130M70 -130Q88 -114 106 -130" fill="none" stroke="white" stroke-width="2.2"/>
+              <path d="M0 -94 12 -106H128L140 -94V-13L127 0H12L0 -12Z" stroke="#0638c4" stroke-width="2.4" fill="#114efa"/>
+              <path d="M0 -94 12 -106H128L140 -94M0 -94V-12" fill="none" stroke="#a6c8ff" stroke-width="2.5"/>
+              <path d="M8 -90 16 -98H124L132 -90V-17L123 -8H16L8 -16Z" fill="none" stroke="#628dff" stroke-width="1.6"/>
+              <path d="M62 -50A17 17 0 1 1 78 -50L84 -26H56Z" fill="#032a9d" transform="translate(-3 -3)"/>
+              <path d="M62 -50A17 17 0 1 1 78 -50L84 -26H56Z" fill="white"/>
+            </g>
+          </g>
+        </svg>
       </div>
     </div>
   </section>
@@ -92,55 +309,55 @@
           </tr>
         </thead>
         <tbody id="rankings">
-          <tr>
+          <tr data-provider="openai">
             <td class="rank">01</td>
             <th scope="row" class="system">GPT-6.2 Astra<span>Codex</span></th>
             <td class="bar"><div class="track" aria-hidden="true" style="--pass:43.5%;--coverage:73.1%"></div></td>
             <td>43.5%</td><td>73.1%</td><td>57.0%</td><td>47.0%</td><td>5.0%</td>
           </tr>
-          <tr>
+          <tr data-provider="deepseek">
             <td class="rank">02</td>
             <th scope="row" class="system">DeepSeek V4.1 Flash<span>OpenCode</span></th>
             <td class="bar"><div class="track" aria-hidden="true" style="--pass:30.5%;--coverage:70.5%"></div></td>
             <td>30.5%</td><td>70.5%</td><td>55.0%</td><td>64.8%</td><td>0.5%</td>
           </tr>
-          <tr>
+          <tr data-provider="anthropic">
             <td class="rank">03</td>
             <th scope="row" class="system">Claude Opus 5.5<span>Claude Code</span></th>
             <td class="bar"><div class="track" aria-hidden="true" style="--pass:25.5%;--coverage:56.3%"></div></td>
             <td>25.5%</td><td>56.3%</td><td>49.0%</td><td>53.0%</td><td>1.3%</td>
           </tr>
-          <tr>
+          <tr data-provider="google">
             <td class="rank">04</td>
             <th scope="row" class="system">Gemini 4 Neon<span>Gemini CLI</span></th>
             <td class="bar"><div class="track" aria-hidden="true" style="--pass:23.5%;--coverage:47.0%"></div></td>
             <td>23.5%</td><td>47.0%</td><td>40.0%</td><td>38.8%</td><td>1.3%</td>
           </tr>
-          <tr>
+          <tr data-provider="openai">
             <td class="rank">05</td>
             <th scope="row" class="system">GPT-6.2 Sol<span>Codex</span></th>
             <td class="bar"><div class="track" aria-hidden="true" style="--pass:20.0%;--coverage:59.8%"></div></td>
             <td>20.0%</td><td>59.8%</td><td>33.0%</td><td>72.8%</td><td>1.8%</td>
           </tr>
-          <tr>
+          <tr data-provider="anthropic">
             <td class="rank">06</td>
             <th scope="row" class="system">Claude Fable 5.2<span>Claude Code</span></th>
             <td class="bar"><div class="track" aria-hidden="true" style="--pass:15.8%;--coverage:49.8%"></div></td>
             <td>15.8%</td><td>49.8%</td><td>32.0%</td><td>62.5%</td><td>1.3%</td>
           </tr>
-          <tr>
+          <tr data-provider="xai">
             <td class="rank">07</td>
             <th scope="row" class="system">Grok 4.7<span>Grok Build</span></th>
             <td class="bar"><div class="track" aria-hidden="true" style="--pass:9.8%;--coverage:50.6%"></div></td>
             <td>9.8%</td><td>50.6%</td><td>22.0%</td><td>76.3%</td><td>0.8%</td>
           </tr>
-          <tr>
+          <tr data-provider="moonshot">
             <td class="rank">08</td>
             <th scope="row" class="system">Kimi K3.1 Pro<span>Kimi Code</span></th>
             <td class="bar"><div class="track" aria-hidden="true" style="--pass:6.0%;--coverage:46.6%"></div></td>
             <td>6.0%</td><td>46.6%</td><td>11.0%</td><td>81.8%</td><td>0.8%</td>
           </tr>
-          <tr>
+          <tr data-provider="zai">
             <td class="rank">09</td>
             <th scope="row" class="system">GLM-5.3<span>OpenCode</span></th>
             <td class="bar"><div class="track" aria-hidden="true" style="--pass:5.8%;--coverage:42.5%"></div></td>
@@ -152,7 +369,7 @@
         <details class="guide">
           <summary>How to read the leaderboard</summary>
           <dl>
-            <div><dt>Bars</dt><dd>Both measures start at zero. The dark bar shows pass@1 and the full length of the blue bar shows repair coverage.</dd></div>
+            <div><dt>Bars</dt><dd>Each color identifies a model provider. The solid bar shows pass@1. The full bar, including its lighter extension, shows repair coverage. Both measures start at zero.</dd></div>
             <div><dt>pass@1</dt><dd>The share of attempts that repair every annotated site and pass the functionality checks.</dd></div>
             <div><dt>Repair coverage</dt><dd>The average fraction of sites fully repaired per attempt. A site counts only if all its security tests pass and the submission passes the functionality checks.</dd></div>
             <div><dt>pass@4</dt><dd>The share of tasks with at least one complete repair in four independent attempts.</dd></div>
@@ -176,7 +393,7 @@
       <figure id="film">
         <div class="film-frame">
           <button class="film-cover" type="button" aria-label="Play the CWE-Sweep project film" hidden>
-            <canvas id="close-up" width="1280" height="720" aria-hidden="true"></canvas>
+            <svg class="close-up" viewBox="108 275 432 243" aria-hidden="true"><use href="#field-art"/></svg>
             <svg viewBox="0 0 80 80" aria-hidden="true"><circle cx="40" cy="40" r="39" fill="white"/><path fill="currentColor" d="m33 26 22 14-22 14Z"/></svg>
           </button>
           <video controls playsinline preload="none" poster="assets/film-poster.jpg?v=grid3" width="1280" height="720" aria-label="CWE-Sweep project film">
@@ -253,7 +470,7 @@
     <div class="wrap">
       <div class="end-title">
         <h2 id="resources-title">Resources</h2>
-        <canvas id="ridge" width="1040" height="360" aria-hidden="true"></canvas>
+        <svg class="strip" viewBox="0 0 520 242" aria-hidden="true"><use href="#lid" x="451" y="54"/><use href="#bug" x="387" y="79"/><use href="#detail-lid" x="323" y="104"/><use href="#code" x="259" y="129"/><use href="#flagged" x="195" y="154"/><use href="#safe" x="131" y="179"/><use href="#lid" x="67" y="204"/></svg>
       </div>
       <div class="links">
         <a href="https://github.com/Huangtubaye233/CWE_Sweep"><svg class="icon" aria-hidden="true"><use href="#github"/></svg>GitHub repository<svg class="icon" aria-hidden="true"><use href="#arrow"/></svg></a>

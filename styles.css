@@ -1,4 +1,11 @@
 @font-face {
+  font-family: 'Tektur';
+  src: url('assets/tektur-latin.woff2') format('woff2');
+  font-weight: 500 850;
+  font-stretch: 82% 100%;
+  font-display: swap;
+}
+@font-face {
   font-family: 'Instrument Sans';
   src: url('assets/instrument-sans-latin.woff2') format('woff2');
   font-style: normal;
@@ -20,6 +27,7 @@
   --muted: #5a6578;
   --hairline: #dce2ea;
   --paper: #f5f7fc;
+  --display: 'Tektur', 'Instrument Sans', sans-serif;
   --mono: 'IBM Plex Mono', ui-monospace, Consolas, monospace;
   --gutter: clamp(24px, 7.5vw, 128px);
   --header: 76px;
@@ -33,7 +41,8 @@
 body, h1, h2, h3, p, figure, ul, dl, dd { margin: 0 }
 body { background: white }
 h1, h2, h3 { line-height: 1.08; font-weight: 600; letter-spacing: -.032em; text-wrap: balance }
-h2 { font-size: clamp(2.15rem, 3.35vw, 3.2rem) }
+h1, h2, .figure { font-family: var(--display) }
+h2 { font-size: clamp(2.15rem, 3.35vw, 3.2rem); font-weight: 570; letter-spacing: -.015em }
 h3 { font-size: clamp(1.375rem, 1.85vw, 1.75rem); letter-spacing: -.025em; line-height: 1.25 }
 p { text-wrap: pretty }
 a { color: inherit; text-decoration: none }
@@ -71,18 +80,18 @@ nav a[aria-current], nav a:hover, .watch:hover, .table-end a:hover, summary:hove
   padding-block: clamp(44px, 4.2vw, 70px) clamp(48px, 5vw, 78px);
 }
 .hero-copy { position: relative; z-index: 1 }
-.kicker { display: flex; align-items: center; gap: 10px; font: 500 .78rem/1.35 var(--mono); letter-spacing: .065em; text-transform: uppercase; color: var(--link) }
+.kicker { display: flex; align-items: center; gap: 10px; font: 500 .8rem/1.35 var(--mono); letter-spacing: .08em; text-transform: uppercase; color: var(--link) }
 .kicker::before { content: ''; width: 8px; height: 8px; background: #ff5018 }
 h1 {
-  font-size: clamp(5.75rem, 9.3vw, 8.4rem);
-  margin: .17em 0 .305em -.045em;
-  letter-spacing: -.043em;
-  line-height: .86;
+  font-size: clamp(5.75rem, 9.85vw, 8.85rem);
+  margin: .145em 0 .26em -.045em;
+  letter-spacing: -.009em;
+  line-height: .84;
   white-space: nowrap;
-  font-weight: 630;
+  font-weight: 690;
 }
-h1 b { display: block; color: var(--blue); font-weight: inherit; letter-spacing: -.038em }
-h1 span { color: var(--blue); margin-inline: .035em }
+h1 b { display: block; color: var(--blue); font-weight: inherit; letter-spacing: -.021em; width: fit-content; transform: skew(-5deg); transform-origin: 5% 90% }
+h1 span { color: var(--blue); margin-inline: .05em }
 .question { max-width: 15em; font-weight: 535; font-size: clamp(1.5rem, 2.04vw, 1.875rem); line-height: 1.2; letter-spacing: -.025em; text-wrap: balance }
 .intro { max-width: min(455px, 98%); margin-top: 15px; font-size: clamp(1rem, 1.23vw, 1.12rem); line-height: 1.55; color: var(--body); letter-spacing: -.006em }
 .actions { gap: clamp(20px, 2.3vw, 34px); margin-top: 29px }
@@ -93,10 +102,22 @@ h1 span { color: var(--blue); margin-inline: .035em }
 .watch { gap: 9px; padding-block: 12px }
 .watch .icon { width: 22px; height: 22px; stroke-width: 1.5 }
 .watch span, figcaption span { font: 500 .76rem/1.4 var(--mono); color: var(--muted) }
-.terrain { position: relative; width: 113%; margin-left: .5%; aspect-ratio: 900/580 }
-.terrain canvas, .terrain img { position: absolute; inset: 0; width: 100%; height: auto; display: block; user-select: none }
-#sweep { opacity: 0; cursor: crosshair }
-#sweep.active { opacity: 1 }
+.minefield { position: relative; width: 113%; margin-left: .5%; aspect-ratio: 900/600 }
+.field { display: block; width: 100%; height: auto; user-select: none }
+.field :is(.cell, #padlock) { cursor: crosshair }
+.selection { opacity: 0; pointer-events: none; color: #164fea }
+.risk .selection { color: #ff5317 }
+.field .cap, .field .shackle { pointer-events: none }
+.field .open .cap { transform: translateY(14px); opacity: 0 }
+.field .target .flag { opacity: 0 }
+.field .target .selection { opacity: 1 }
+.field.unlocked .shackle { transform: translateY(-31px) }
+@media (prefers-reduced-motion: no-preference) {
+  .field :is(.cap, .flag) { transition: transform 245ms ease-out 140ms, opacity 190ms ease-out 140ms }
+  .field .open .cap, .field .target .flag { transition: transform 140ms ease-in var(--delay), opacity 105ms ease-in var(--delay) }
+  .field .shackle { transition: transform 270ms cubic-bezier(.16,.75,.26,1.2) }
+  .field .selection { transition: opacity 120ms ease-out }
+}
 
 /* Results */
 .results-section { background: var(--paper); padding-block: clamp(44px, 4.3vw, 72px); border-block: 1px solid var(--hairline) }
@@ -125,11 +146,20 @@ h1 span { color: var(--blue); margin-inline: .035em }
 .board .bar { width: 34%; padding-inline: 20px 32px }
 .legend, .legend span { display: flex; align-items: center; gap: 8px }
 .legend { flex-wrap: wrap; gap: 6px 19px; font-size: .825rem; font-weight: 500; color: var(--body) }
-.legend span::before { content: ''; width: 12px; height: 12px; background: var(--blue); border-radius: 2px }
+.legend span::before { content: ''; width: 12px; height: 12px; background: #353d4b; border-radius: 2px }
 .track { height: 11px; background: #e6ebf3; position: relative; border-radius: 2px; overflow: hidden }
 .track::before, .track::after { content: ''; position: absolute; inset: 0 auto 0 0 }
-.track::before, .legend span + span::before { width: var(--coverage, 12px); background: #a8c6ff }
-.track::after { width: var(--pass); background: var(--blue) }
+.legend span + span::before { background: #b6bfcc }
+/* Fix each palette to the model provider, independent of rank or harness. */
+[data-provider="openai"]    { --brand: #111318; --tint: #cbced5 }
+[data-provider="deepseek"]  { --brand: #4d6bfe; --tint: #bdcdf9 }
+[data-provider="anthropic"] { --brand: #d97757; --tint: #f4c0af }
+[data-provider="google"]    { --brand: #8679cd; --tint: #ccc7f6 }
+[data-provider="xai"]       { --brand: #737780; --tint: #c9ced8 }
+[data-provider="moonshot"]  { --brand: #1783ff; --tint: #b3d0f9 }
+[data-provider="zai"]       { --brand: #3f434b; --tint: #c9ced8 }
+.track::before { width: var(--coverage); background: var(--tint, #b6bfcc) }
+.track::after { width: var(--pass); background: var(--brand, #353d4b) }
 .metric button { display: inline-flex; align-items: center; gap: 5px; min-height: 48px; font-weight: 570 }
 .metric button:hover { color: var(--link) }
 .metric .icon { height: 13px; width: 13px; stroke-width: 2.25; opacity: .48 }
@@ -155,7 +185,7 @@ summary::before { content: '+'; font: 500 1.2rem/1 var(--mono); color: var(--lin
 .film-frame { aspect-ratio: 16/9; background: #080f21 }
 .film-cover { display: grid; place-items: center; width: 100%; position: relative; aspect-ratio: 16 / 9; color: var(--ink); overflow: hidden }
 .film-cover[hidden] { display: none }
-.film-cover canvas { position: absolute; width: 100%; height: auto; inset: 0 }
+.film-cover .close-up { position: absolute; width: 100%; height: auto; inset: 0 }
 .film-cover svg { position: relative; width: clamp(54px, 13%, 82px) }
 .film-cover:hover { color: var(--blue) }
 video { display: block; object-fit: contain; width: 100%; height: auto; aspect-ratio: 16/9; background: #070d19 }
@@ -194,14 +224,14 @@ meter::-moz-meter-bar { background: var(--blue) }
 .findings article { display: grid; grid-template-columns: 40% 1fr; align-items: start; border-top: 1px solid #bdc9dd; padding-block: clamp(32px, 3.2vw, 52px) }
 .findings article:last-child { padding-bottom: 0 }
 .figure { font-size: clamp(3.75rem, 6.9vw, 6.25rem); letter-spacing: -.033em; line-height: 1; margin: -.08em 0 0 -.035em; font-weight: 550; color: var(--blue) }
-.figure span { margin-left: .07em; font-size: .46em; letter-spacing: -.02em; font-weight: 500 }
+.figure span { margin-left: .08em; font-size: .46em; letter-spacing: -.02em; font-weight: 500 }
 .findings article div { max-width: 43rem }
 .findings article div span { white-space: nowrap }
 .findings h3 { margin-bottom: 14px }
 .resources, footer { background: var(--ink); color: white }
 .resources { padding-block: var(--section) }
 .end-title { display: flex; flex-direction: column; justify-content: space-between; gap: 32px }
-#ridge { display: block; width: 95%; height: auto }
+.strip { display: block; width: 95%; height: auto }
 .links > * { display: flex; gap: 14px; align-items: center; min-height: 72px; border-bottom: 1px solid #374052; font-size: clamp(1.125rem, 1.45vw, 1.4rem); font-weight: 520; letter-spacing: -.015em }
 .links > :first-child { border-top: 1px solid #374052 }
 .links a .icon:last-child, .links span { margin-left: auto }
@@ -220,16 +250,15 @@ footer :focus-visible, .resources :focus-visible { outline-color: #8fbaff }
   .button .icon, .links a .icon:last-child { transition: transform 180ms ease-out }
   .primary:hover .icon { transform: translateY(3px) }
   .links a:hover .icon:last-child { transform: translate(3px, -3px) }
-  .film-cover canvas { transition: transform 520ms cubic-bezier(.2,.62,.27,1) }
-  .film-cover:hover canvas { transform: scale(1.045) }
-  #sweep { transition: opacity 170ms ease-out }
+  .film-cover .close-up { transition: transform 520ms cubic-bezier(.2,.62,.27,1) }
+  .film-cover:hover .close-up { transform: scale(1.045) }
 }
 
 @media (max-width: 1210px) {
   :root { --gutter: 5vw }
   .board th, .board td { padding-inline: 8px }
   .board .bar { padding-inline: 10px 18px }
-  .terrain { width: 110% }
+  .minefield { width: 110% }
   .method-intro, .sample { grid-template-columns: 43% 52% }
   .actions { gap: 20px }
   .primary { padding: 0 18px; gap: 12px }
@@ -241,7 +270,7 @@ footer :focus-visible, .resources :focus-visible { outline-color: #8fbaff }
   nav { font-size: .91rem; gap: 20px }
   .brand img { width: 136px }
   .hero { grid-template-columns: 44% 56% }
-  .terrain { width: 115%; margin-left: -3% }
+  .minefield { width: 115%; margin-left: -3% }
   .watch span { display: none }
   .primary { min-height: 46px; padding-inline: 15px }
   .watch, .primary { font-size: .9375rem; gap: 8px }
@@ -253,7 +282,6 @@ footer :focus-visible, .resources :focus-visible { outline-color: #8fbaff }
   .legend { font-size: .78rem; gap: 4px 12px }
   .legend span { gap: 6px }
   .legend span::before { width: 9px; height: 9px }
-  .track::before, .legend span + span::before { width: var(--coverage, 9px) }
   .metric button { gap: 3px }
   .method-intro { grid-template-columns: 46% 49% }
   .copy h2 { margin-bottom: 18px }
@@ -286,15 +314,15 @@ footer :focus-visible, .resources :focus-visible { outline-color: #8fbaff }
   html:not(.js) .topbar { flex-wrap: wrap; padding-block: 10px }
   html:not(.js) nav { flex-wrap: wrap; gap: 0 16px }
   .hero { grid-template-columns: minmax(0, 1fr); padding-block: 44px 28px; gap: 28px }
-  .hero-copy, .terrain { min-width: 0 }
-  h1 { font-size: min(14.25vw, 5.9rem); margin: .24em 0 .38em -.045em; line-height: 1.02 }
-  h1 b { display: inline }
+  .hero-copy, .minefield { min-width: 0 }
+  h1 { font-size: min(14.55vw, 5.9rem); margin: .24em 0 .38em -.045em; line-height: 1.02 }
+  h1 b { display: inline-block }
   .question { font-size: clamp(1.375rem, 5vw, 1.8rem) }
   .intro { max-width: 33em; margin-top: 12px; font-size: 1.025rem }
-  .kicker { font-size: .7rem; gap: 8px }
+  .kicker { font-size: .75rem; gap: 8px }
   .actions { margin-top: 20px }
   .watch span { display: inline }
-  .terrain { width: min(105%, 550px); margin-left: 0; justify-self: center }
+  .minefield { width: min(105%, 550px); margin-left: 0; justify-self: center }
   .section-heading { align-items: center; margin-bottom: 18px }
   .section-heading p { font-size: .92rem }
   .export { font-size: .85rem; padding: 0 12px; gap: 6px }
@@ -336,12 +364,11 @@ footer :focus-visible, .resources :focus-visible { outline-color: #8fbaff }
   .chart-head { flex-direction: row; align-items: center }
   .findings h2 { margin-bottom: 28px }
   .findings article { grid-template-columns: 1fr; gap: 20px; padding-block: 34px }
-  .findings article div span { white-space: nowrap }
-.findings h3 { margin-bottom: 10px }
+  .findings h3 { margin-bottom: 10px }
   .figure { font-size: clamp(3.6rem, 12vw, 4.5rem) }
   .resources .wrap { gap: 25px }
   .end-title { display: contents }
-  #ridge { order: 3; width: min(100%, 410px); margin-top: 8px }
+  .strip { order: 3; width: min(100%, 410px); margin-top: 8px }
   .links > * { min-height: 62px; font-size: 1.08rem; gap: 10px }
   .links span { font-size: .74rem }
   .links .icon { width: 18px; height: 18px }
@@ -353,7 +380,7 @@ footer :focus-visible, .resources :focus-visible { outline-color: #8fbaff }
   h1 b { display: block }
   .intro { max-width: 93%; font-size: 1rem }
   .question { font-size: 1.4rem }
-  .terrain { width: 123%; margin-left: 0; justify-self: start }
+  .minefield { width: 116%; margin-left: -4%; justify-self: start }
   .watch span { display: none }
   .actions { gap: 13px }
   .primary, .watch { font-size: .86rem; gap: 6px }
@@ -362,7 +389,7 @@ footer :focus-visible, .resources :focus-visible { outline-color: #8fbaff }
 }
 @media (max-width: 560px) {
   .hero { padding-block: 39px 22px; gap: 24px }
-  .terrain { width: 114% }
+  .minefield { width: 114%; margin-top: -8px }
   .section-heading { display: grid; grid-template-columns: auto 1fr; align-items: center; gap: 8px }
   .section-heading > div { display: contents }
   .section-heading p { grid-column: 1 / -1; grid-row: 2; margin-top: 0; font-size: .85rem }
@@ -370,7 +397,7 @@ footer :focus-visible, .resources :focus-visible { outline-color: #8fbaff }
   .export { justify-self: end; padding-inline: 0; border: none; background: none; color: var(--link) }
   .table-tools { align-items: flex-start; flex-direction: column-reverse; gap: 15px; margin: 15px 0 }
   .legend { gap: 18px }
-  .legend span::before, .legend span + span::before { width: 12px }
+  .legend span::before { width: 12px }
   .sort-tools { width: 100% }
   .sort-tools button { margin-left: auto }
   .chart-head { flex-direction: column; align-items: flex-start; gap: 14px; margin-bottom: 18px }
@@ -381,7 +408,7 @@ footer :focus-visible, .resources :focus-visible { outline-color: #8fbaff }
   .actions { gap: 16px }
   .watch span { display: none }
   .section-heading .export { font-size: .8rem }
-  .section-heading h2 { font-size: 1.9rem }
+  .section-heading h2 { font-size: 1.85rem }
   .board tbody td:not(.rank,.bar) { font-size: .9rem }
   .board td:nth-child(n+4)::before { font-size: .72rem }
   .board tbody .system { padding-left: 25px; font-size: .96rem }
