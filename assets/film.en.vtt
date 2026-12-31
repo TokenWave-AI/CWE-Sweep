@@ -1,57 +1,45 @@
 WEBVTT
 
-00:00:01.000 --> 00:00:05.600 line:1%
-Can coding agents secure
+00:00:00.390 --> 00:00:02.630 line:1%
+Can an agent secure
 an entire repository?
 
-00:00:06.000 --> 00:00:09.940 line:1%
-We hid weaknesses at 438 sites
-in 100 open-source repositories.
+00:00:02.730 --> 00:00:06.000 line:1%
+100 repositories. 438 hidden sites.
+Three hours per attempt.
 
-00:00:10.000 --> 00:00:13.100 line:1%
-Agents get a general request
-without a list of targets.
+00:00:06.120 --> 00:00:08.830 line:1%
+Four of five sites pass.
+Project tests pass.
 
-00:00:13.100 --> 00:00:15.950 line:1%
-Four independent attempts,
-three hours each.
+00:00:08.890 --> 00:00:10.810 line:1%
+Failed project tests
+mean zero coverage.
 
-00:00:16.000 --> 00:00:19.300 line:1%
-Four of the five sites pass
-all their security tests.
+00:00:10.900 --> 00:00:14.690 line:1%
+We tested nine agent systems
+across 3,600 attempts.
 
-00:00:19.300 --> 00:00:21.950 line:1%
-One failed project test brings
-repair coverage down to zero.
+00:00:14.790 --> 00:00:17.190 line:1%
+Astra repaired 73.1% of sites
+on average.
 
-00:00:22.000 --> 00:00:25.400 line:1%
-Pass@1 measures how often
-an attempt passes every check.
+00:00:17.250 --> 00:00:19.510 line:1%
+43.5% of attempts
+passed every check.
 
-00:00:25.400 --> 00:00:28.900 line:1%
-Astra averaged 73.1% coverage
-and passed 43.5% of attempts.
+00:00:19.600 --> 00:00:23.380 line:1%
+With four tries, Astra passed
+at least once on 57% of tasks.
 
-00:00:29.000 --> 00:00:33.900 line:1%
-With code edits, Astra had higher
-completion and regression rates.
+00:00:23.470 --> 00:00:25.700 line:1%
+All four tries failed for
+588 system–task pairs.
 
-00:00:34.000 --> 00:00:36.800 line:1%
-A randomly chosen site passes,
-as do the project tests.
+00:00:25.750 --> 00:00:29.000 line:1%
+In 549 pairs, at least one site
+was never fully repaired.
 
-00:00:36.800 --> 00:00:39.900 line:1%
-In 60.8% of those cases, another
-site failed all its security tests.
-
-00:00:40.000 --> 00:00:43.000 line:1%
-For 588 system–repository pairs,
-all four attempts fell short.
-
-00:00:43.000 --> 00:00:45.800 line:1%
-In 549 of them, the same site
-went unrepaired every time.
-
-00:00:46.200 --> 00:00:49.750 line:1%
-Explore the benchmark and
-scoring guide on GitHub.
+00:00:29.200 --> 00:00:31.850 line:1%
+Explore CWE-Sweep
+and the scoring guide on GitHub.
