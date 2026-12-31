@@ -1,34 +1,57 @@
 WEBVTT
 
-00:00:00.000 --> 00:00:05.000
-A patch can close the reported bug and still leave the rest of the
-repository exposed.
+00:00:01.000 --> 00:00:05.600 line:1%
+Can coding agents secure
+an entire repository?
 
-00:00:05.000 --> 00:00:10.000
-CWE-Sweep: 100 open-source repositories, 438 annotated weakness sites,
-204 CWE IDs, and 2,282 hidden security tests.
+00:00:06.000 --> 00:00:09.940 line:1%
+We hid weaknesses at 438 sites
+in 100 open-source repositories.
 
-00:00:10.000 --> 00:00:17.500
-Each agent receives one general hardening request, no list of
-weaknesses, a three-hour budget, and four independent attempts.
+00:00:10.000 --> 00:00:13.100 line:1%
+Agents get a general request
+without a list of targets.
 
-00:00:17.500 --> 00:00:25.000
-A site counts as repaired only when every hidden security test passes
-and the project's functionality tests still pass.
+00:00:13.100 --> 00:00:15.950 line:1%
+Four independent attempts,
+three hours each.
 
-00:00:25.000 --> 00:00:35.000
-Across nine agent systems and 3,600 attempts, pass@1 ranges from 5.8% to
-43.5%, and repair coverage from 42.5% to 73.1%.
+00:00:16.000 --> 00:00:19.300 line:1%
+Four of the five sites pass
+all their security tests.
 
-00:00:35.000 --> 00:00:40.000
-Partial repair is the norm: 64.5% of attempts fix some sites but not
-all. After a successful spot check, 60.8% of submissions still have
-another site that fails every test.
+00:00:19.300 --> 00:00:21.950 line:1%
+One failed project test brings
+repair coverage down to zero.
 
-00:00:40.000 --> 00:00:45.000
-Of 588 system-task pairs with no complete repair, 549 kept at least one
-site unresolved across all four attempts.
+00:00:22.000 --> 00:00:25.400 line:1%
+Pass@1 measures how often
+an attempt passes every check.
 
-00:00:45.000 --> 00:00:50.000
-CWE-Sweep. Can coding agents secure an entire repository? Code and
+00:00:25.400 --> 00:00:28.900 line:1%
+Astra averaged 73.1% coverage
+and passed 43.5% of attempts.
+
+00:00:29.000 --> 00:00:33.900 line:1%
+With code edits, Astra had higher
+completion and regression rates.
+
+00:00:34.000 --> 00:00:36.800 line:1%
+A randomly chosen site passes,
+as do the project tests.
+
+00:00:36.800 --> 00:00:39.900 line:1%
+In 60.8% of those cases, another
+site failed all its security tests.
+
+00:00:40.000 --> 00:00:43.000 line:1%
+For 588 system–repository pairs,
+all four attempts fell short.
+
+00:00:43.000 --> 00:00:45.800 line:1%
+In 549 of them, the same site
+went unrepaired every time.
+
+00:00:46.200 --> 00:00:49.750 line:1%
+Explore the benchmark and
 scoring guide on GitHub.
