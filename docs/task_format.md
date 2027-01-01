@@ -17,23 +17,27 @@ tasks/
 ```
 instruction.md           what the agent is told (identical for every task)
 task.toml                time limits, network policy, the two container images
-environment/             the agent's container
-  Dockerfile               how its image was built
-  repo/                    the repository with the weaknesses planted (/app in the container)
+repo/                    the repository with the weaknesses planted (a copy of /app in the task image)
 tests/                   the grader's container — never visible to the agent
   task_spec.json           per weakness: its attack tests and the functionality tests
   harness.py, test.sh      the grading program
+  Dockerfile               how the grader image was built
 solution/                the reference patch — never visible to the agent
   clean/                   the original version of every changed file
   solve.sh                 applies it
 ```
+
+A task directory has no `environment/` folder: the agent image is prebuilt and published, and
+Harbor starts it from `[environment] docker_image`. (`environment/` is left out on purpose: when
+it holds files but no `Dockerfile`, Harbor 0.27 copies them into `/app` at start.) `repo/` is the
+same tree that is inside `/app` in that image, kept in the task for reading; Harbor never reads it.
 
 Tasks follow [Harbor](https://github.com/harbor-framework/harbor)'s task format and run with plain
 `harbor run --path tasks/<name> ...`; `cwe-sweep` only adds the protocol and the scoring.
 
 ### Two containers
 
-The agent works in a container built from `environment/`. When it finishes, `/app` is copied out
+The agent works in the container pulled from the task image. When it finishes, `/app` is copied out
 and into a second container that holds the hidden tests; grading happens there. The agent's
 container never contains the attack tests, the reference patch, or a copy of the original code:
 task images are scanned for recoverable original code (source, installed copies of the project,
