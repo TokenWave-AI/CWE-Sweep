@@ -35,6 +35,14 @@ def docker_reachable() -> bool:
         return False
 
 
+def compose_available() -> bool:
+    """Harbor starts task containers with `docker compose`, which a bare Docker install lacks."""
+    try:
+        return subprocess.run(["docker", "compose", "version"], capture_output=True, timeout=30).returncode == 0
+    except (OSError, subprocess.SubprocessError):
+        return False
+
+
 def preflight(environment: str) -> None:
     """Fail with an actionable message before Harbor starts, instead of its own error per trial."""
     path = shutil.which("harbor")
@@ -48,6 +56,9 @@ def preflight(environment: str) -> None:
     if environment == "docker" and not docker_reachable():
         raise SystemExit("docker is installed but its daemon is not reachable as this user. "
                          "Grant docker access, or run with another environment (e.g. --environment e2b).")
+    if environment == "docker" and not compose_available():
+        raise SystemExit("Docker Compose is missing: Harbor runs each task with `docker compose`. "
+                         "Install the Docker Compose v2 plugin (package docker-compose-plugin) and retry.")
 
 
 def _tasks_root(args) -> Path:
@@ -142,6 +153,11 @@ def cmd_doctor(args) -> int:
     reachable = docker_reachable()
     print(f"{'ok  ' if reachable else 'note'} docker: "
           f"{'daemon reachable' if reachable else 'daemon not reachable as this user (needed only for --environment docker)'}")
+    if reachable:
+        has_compose = compose_available()
+        ok &= has_compose
+        print(f"{'ok  ' if has_compose else 'MISSING'} docker compose: "
+              f"{'plugin present' if has_compose else 'needed by Harbor for --environment docker; install docker-compose-plugin'}")
     print(f"{'ok  ' if config.dataset_is_published() else 'TODO'} task set: "
           f"{config.DATASET_REPO}@{config.DATASET_REVISION}" + ("" if config.dataset_is_published() else " (not published yet; use --tasks-dir)"))
     print(f"protocol: {config.ATTEMPTS} attempts × {config.AGENT_HOURS:g} h, effort {config.EFFORT}, environment {config.ENVIRONMENT}")

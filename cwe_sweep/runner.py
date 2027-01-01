@@ -66,8 +66,10 @@ def plan(model: str, *, tasks_root: Path, harness: str | None = None, tasks: lis
     run_dir = Path(runs_dir or config.RUNS_DIR)
 
     cmd = ["harbor", "run", "--path", str(Path(tasks_root) / config.TASKS_SUBDIR),
-           "--agent", h.agent, "--model", model, "--effort", effort,
-           "--n-attempts", str(attempts), "--n-concurrent", str(concurrency),
+           "--agent", h.agent, "--model", model]
+    if h.agent not in ("oracle", "nop"):     # Harbor rejects --effort for agents with no reasoning knob
+        cmd += ["--effort", effort]
+    cmd += ["--n-attempts", str(attempts), "--n-concurrent", str(concurrency),
            "--agent-timeout-multiplier", f"{hours * 3600 / base:g}",
            "--env", environment, "--jobs-dir", str(run_dir), "--job-name", name]
     for p in patterns:

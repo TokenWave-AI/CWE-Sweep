@@ -93,6 +93,14 @@ def test_the_default_plan_is_the_leaderboard_protocol(tasks):
     assert p.run_dir.endswith("runs/r1")
 
 
+def test_check_agents_get_no_effort_flag(tasks):
+    # Harbor 0.27 refuses --effort for oracle/nop ("does not support reasoning_effort")
+    for agent in ("oracle", "nop"):
+        c = runner.plan(agent, tasks_root=tasks, harness=agent, attempts=1).command
+        assert "--effort" not in c and c[c.index("--agent") + 1] == agent
+    assert "--effort" in runner.plan("gpt-x", tasks_root=tasks).command
+
+
 def test_anything_off_protocol_is_not_an_official_run(tasks):
     assert not runner.plan("gpt-x", tasks_root=tasks, attempts=1).official
     assert not runner.plan("gpt-x", tasks_root=tasks, tasks=["python-*"]).official

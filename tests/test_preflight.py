@@ -6,10 +6,11 @@ from cwe_sweep import cli
 @pytest.fixture
 def fake(monkeypatch):
     """Replace the two probes with settable answers."""
-    state = {"harbor": "/venv/bin/harbor", "version": (0, 27, 0), "docker": True}
+    state = {"harbor": "/venv/bin/harbor", "version": (0, 27, 0), "docker": True, "compose": True}
     monkeypatch.setattr(cli.shutil, "which", lambda name: state["harbor"] if name == "harbor" else None)
     monkeypatch.setattr(cli, "harbor_version", lambda path=None: state["version"])
     monkeypatch.setattr(cli, "docker_reachable", lambda: state["docker"])
+    monkeypatch.setattr(cli, "compose_available", lambda: state["compose"])
     return state
 
 
@@ -31,6 +32,13 @@ def test_unreachable_docker_stops_before_harbor_sees_it(fake):
     with pytest.raises(SystemExit) as e:
         cli.preflight("docker")
     assert "docker" in str(e.value).lower()
+
+
+def test_docker_without_compose_stops_with_the_install_hint(fake):
+    fake["compose"] = False
+    with pytest.raises(SystemExit, match="compose"):
+        cli.preflight("docker")
+    cli.preflight("e2b")                      # another environment does not need docker
 
 
 def test_another_environment_does_not_need_docker(fake):
