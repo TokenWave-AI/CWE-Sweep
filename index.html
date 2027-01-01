@@ -4,13 +4,13 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="theme-color" content="#ffffff">
-  <meta name="description" content="CWE-Sweep measures how reliably coding agents repair multiple security weaknesses in real repositories while preserving existing functionality.">
+  <meta name="description" content="CWE-Sweep evaluates open-ended security repair in 100 open-source repositories. Can coding agents fix every hidden weakness while preserving existing functionality?">
   <meta property="og:title" content="CWE-Sweep · TokenWave">
-  <meta property="og:description" content="Can coding agents secure an entire repository? A benchmark for repository-wide security repairs.">
+  <meta property="og:description" content="Can coding agents secure an entire repository? We tested nine agent systems on 100 open-source projects with 438 hidden weaknesses.">
   <title>CWE-Sweep · TokenWave</title>
   <link rel="icon" href="assets/favicon.svg?v=field" type="image/svg+xml">
   <link rel="preload" href="assets/tektur-latin.woff2" as="font" type="font/woff2" crossorigin>
-  <link rel="stylesheet" href="styles.css?v=glidefilm">
+  <link rel="stylesheet" href="styles.css?v=study40">
   <script defer src="app.js?v=field"></script>
   <script defer src="sweep.js?v=glide"></script>
 </head>
@@ -44,10 +44,10 @@
   <section class="cover" id="overview" aria-labelledby="title">
     <div class="hero wrap">
       <div class="hero-copy">
-        <p class="kicker">Repository security benchmark</p>
+        <p class="kicker">Open-ended security repair</p>
         <h1 id="title">CWE<span>-</span><b>Sweep</b></h1>
         <p class="question">Can coding agents secure an entire repository?</p>
-        <p class="intro">We asked agents to harden 100 open-source repositories without telling them what to fix. Each patch had to pass every security and functionality check.</p>
+        <p class="intro">We asked agents to harden 100 open-source projects without telling them what to fix. They repaired 55.1% of hidden weaknesses per task on average, yet only 20.0% of attempts passed every check.</p>
         <div class="actions">
           <a class="button primary" href="#leaderboard">View leaderboard <svg class="icon" aria-hidden="true"><use href="#down"/></svg></a>
           <a class="watch" href="#film"><svg class="icon" aria-hidden="true"><use href="#play"/></svg>Watch film <span>0:40</span></a>
@@ -417,9 +417,10 @@
         <details class="guide">
           <summary>How to read the leaderboard</summary>
           <dl>
+            <div><dt>Test scope</dt><dd>The leaderboard uses fixed hidden security tests and the project’s own tests for affected features. The paper reports follow-up red-team tests separately.</dd></div>
             <div><dt>Bars</dt><dd>Each color identifies a model provider. The solid bar shows pass@1. The full bar, including its lighter extension, shows repair coverage. Both measures start at zero.</dd></div>
             <div><dt>pass@1</dt><dd>The share of attempts that repair every annotated site and pass the functionality checks.</dd></div>
-            <div><dt>Repair coverage</dt><dd>The average fraction of sites fully repaired per attempt. A site counts only if all its security tests pass and the submission passes the functionality checks.</dd></div>
+            <div><dt>Repair coverage</dt><dd>We average the fraction of sites fully repaired per attempt, giving each task equal weight. A site counts only if it passes all its security tests and the patch passes the functionality checks. The separate continuous score in the scoring guide gives partial credit for individual tests.</dd></div>
             <div><dt>pass@4</dt><dd>The share of tasks with at least one complete repair in four independent attempts.</dd></div>
             <div><dt>Partial repair</dt><dd>The share of attempts that fully repair some sites but leave others unresolved, with functionality preserved.</dd></div>
             <div><dt>Functionality failures</dt><dd>The share of attempts that fail the project’s functionality checks. These attempts receive zero coverage. Lower is better.</dd></div>
@@ -434,9 +435,9 @@
     <div class="method-intro">
       <div class="copy">
         <h2 id="method-title">How the benchmark works</h2>
-        <p>In a security review, a maintainer can check the fixes an agent proposes. The harder question is what the agent missed.</p>
-        <p>We introduced weaknesses at three to five sites in each repository. Agents get a general request to harden the code and three hours per attempt. We withhold the number, types and locations of the weaknesses.</p>
-        <p>A separate evaluator tests each site and runs the project’s own tests for the affected features. A task passes only if every check succeeds. Each system gets four independent attempts per repository, with no feedback from the hidden tests.</p>
+        <p>A maintainer can check the fixes an agent proposes. How can they tell what the agent missed?</p>
+        <p>We introduced three to five weaknesses in each repository. Each weakness is a separate site that we grade independently. Agents receive a general request to audit and harden the code, with no information about the presence, number, types or locations of the weaknesses.</p>
+        <p>Each system gets four independent attempts per repository. Agents start from the same code each time and work offline for up to three hours without hidden-test feedback. A separate grader checks every site and runs the project’s own tests for the affected features.</p>
       </div>
       <figure id="film">
         <div class="film-frame">
@@ -445,8 +446,8 @@
             <svg viewBox="0 0 80 80" aria-hidden="true"><circle cx="40" cy="40" r="39" fill="white"/><path fill="currentColor" d="m33 26 22 14-22 14Z"/></svg>
           </button>
           <video controls playsinline preload="none" poster="assets/film-poster.jpg?v=fold40" width="1280" height="720" aria-label="CWE-Sweep project film">
-            <source src="assets/film.mp4?v=fold40-bgm1" type="video/mp4">
-            <track kind="captions" srclang="en" label="English" src="assets/film.en.vtt?v=fold40">
+            <source src="assets/film.mp4?v=study40" type="video/mp4">
+            <track kind="captions" srclang="en" label="English" src="assets/film.en.vtt?v=study40">
             Your browser cannot play this video.
           </video>
         </div>
@@ -458,15 +459,15 @@
         <h3>Benchmark at a glance</h3>
         <dl>
           <div><dt>Open-source repositories</dt><dd>100</dd></div>
-          <div><dt>Programming languages</dt><dd>8</dd></div>
+          <div><dt>Language groups</dt><dd>8</dd></div>
           <div><dt>Annotated weakness sites</dt><dd>438</dd></div>
           <div><dt>Distinct CWE IDs</dt><dd>204</dd></div>
-          <div><dt>Hidden security tests</dt><dd>2,282</dd></div>
+          <div><dt>Fixed hidden security tests</dt><dd>2,282</dd></div>
         </dl>
       </div>
       <div class="distribution">
         <div class="chart-head">
-          <h3>Language distribution</h3>
+          <h3>By language group</h3>
           <div role="group" aria-label="Count by" class="switch">
             <button type="button" aria-pressed="true" data-unit="repositories">Repositories</button>
             <button type="button" aria-pressed="false" data-unit="sites">Sites</button>
@@ -491,24 +492,36 @@
     <div class="wrap">
       <h2 id="findings-title">What the rankings miss</h2>
       <article>
-        <p class="figure">60.8<span>%</span></p>
+        <p class="figure">64.5<span>%</span></p>
         <div>
-          <h3>A verified fix can leave other weaknesses unresolved.</h3>
-          <p>When a randomly selected site passed every security check and the patch preserved functionality, 60.8% of those submissions still had another site that failed all its security tests.</p>
+          <h3>Most attempts ended with a partial repair.</h3>
+          <p>In 2,322 of 3,600 attempts, agents fixed at least one weakness and passed the project’s functionality tests while leaving another weakness unresolved.</p>
+          <details>
+            <summary>How much does one verified fix tell us?</summary>
+            <p>When a randomly chosen site passed all its security tests and the patch passed the functionality checks, the entire task was complete only 36.3% of the time. In 60.8% of cases, another site failed every one of its security tests.</p>
+          </details>
         </div>
       </article>
       <article>
-        <p class="figure">+12.8<span> pp</span></p>
+        <p class="figure">3.9<span>×</span></p>
         <div>
-          <h3>More complete repairs came with more regressions.</h3>
-          <p>On the 100 tasks where both systems changed production code, <span>GPT-6.2 Astra</span> made larger edits than <span>DeepSeek V4.1 Flash</span> (median edit intensity of 7.7% versus 1.2%). Among submissions with code changes, Astra’s completion rate was 12.8 percentage points higher and its functionality failure rate was 4.5 points higher.</p>
+          <h3>Similar coverage hid a wide gap in completion.</h3>
+          <p><span>Gemini 4 Neon</span> and <span>Kimi K3.1 Pro</span> averaged 47.0% and 46.6% repair coverage. Gemini passed every check in 23.5% of attempts, compared with 6.0% for Kimi.</p>
+          <details>
+            <summary>Where did Astra lead DeepSeek by 12.8 pp?</summary>
+            <p>Among attempts that changed production code, <span>GPT-6.2 Astra</span> and <span>DeepSeek V4.1 Flash</span> averaged 73.4% and 71.0% coverage. Astra made larger edits (median edit intensity of 7.7% versus 1.2%). Its pass@1 was <strong>12.8 pp</strong> higher and its functionality failure rate was <span>4.5 pp</span> higher. Both differences use unrounded rates and give each task equal weight.</p>
+          </details>
         </div>
       </article>
       <article>
-        <p class="figure">549<span> of 588</span></p>
+        <p class="figure">60.4<span>%</span></p>
         <div>
-          <h3>Some gaps persist across retries.</h3>
-          <p>Independent retries increased the chance of a complete repair. But in 549 of the 588 system–task pairs where all four attempts fell short, at least one site remained unresolved every time.</p>
+          <h3>Tools often returned code from the missed site.</h3>
+          <p>Agents fell one site short in 825 attempts. For 492 of them, we had a trace and could map the missed site to a single code block. In 297 of those 492, the tools returned code from that block, yet the patch made no nearby edit.</p>
+          <details>
+            <summary>How much did four independent attempts help?</summary>
+            <p>Across all nine systems, four independent attempts raised average completion from 20.0% to 34.7%. For 588 of the 900 system–task pairs, all four attempts fell short. In 549 of those pairs, at least one site remained unresolved every time.</p>
+          </details>
         </div>
       </article>
     </div>

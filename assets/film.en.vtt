@@ -6,7 +6,7 @@ an entire repository?
 
 00:00:03.170 --> 00:00:07.480 line:1%
 100 repositories. 438 hidden sites.
-Three hours per attempt.
+Up to three hours per attempt.
 
 00:00:07.850 --> 00:00:11.400 line:1%
 Four of five sites pass.
@@ -16,29 +16,33 @@ Project tests pass.
 Failed project tests
 mean zero coverage.
 
-00:00:14.000 --> 00:00:18.600 line:1%
+00:00:14.000 --> 00:00:18.350 line:1%
 We tested nine agent systems
 across 3,600 attempts.
 
-00:00:19.000 --> 00:00:21.400 line:1%
-Astra repaired 73.1% of sites
+00:00:18.500 --> 00:00:21.000 line:1%
+Agents repaired 55.1% of sites
 on average.
 
-00:00:21.500 --> 00:00:23.900 line:1%
-43.5% of attempts
-passed every check.
+00:00:21.000 --> 00:00:23.700 line:1%
+20.0% of attempts passed all checks.
+64.5% were partial repairs.
 
-00:00:24.000 --> 00:00:28.900 line:1%
-With four tries, Astra passed
-at least once on 57% of tasks.
+00:00:23.800 --> 00:00:26.000 line:1%
+Gemini and Kimi both repaired
+about 47% of sites.
 
-00:00:29.450 --> 00:00:32.350 line:1%
-All four tries failed for
-588 system–task pairs.
+00:00:26.100 --> 00:00:28.970 line:1%
+Gemini completed tasks nearly
+four times as often as Kimi.
 
-00:00:32.450 --> 00:00:36.500 line:1%
-In 549 pairs, at least one site
-was never fully repaired.
+00:00:29.450 --> 00:00:31.980 line:1%
+We analyzed 492 runs
+that fell one site short.
+
+00:00:32.000 --> 00:00:36.550 line:1%
+In 60.4%, tools returned the code
+but the patch made no nearby edit.
 
 00:00:37.100 --> 00:00:39.900 line:1%
 Explore CWE-Sweep

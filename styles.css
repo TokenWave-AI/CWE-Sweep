@@ -267,6 +267,11 @@ meter::-moz-meter-bar { background: var(--blue) }
 .findings article div { max-width: 43rem }
 .findings article div span { white-space: nowrap }
 .findings h3 { margin-bottom: 14px }
+.findings details { margin-top: 5px; font-size: .97rem }
+.findings summary { color: var(--link); font-weight: 560; line-height: 1.35 }
+.findings summary:hover { text-decoration: underline; text-underline-offset: .22em }
+.findings article details p { font-size: 1rem; border-left: 2px solid #c4d3f3; margin: 6px 0 3px 5px; padding-left: 16px }
+.findings details strong { color: var(--ink); font-weight: 650; white-space: nowrap }
 .resources, footer { background: var(--ink); color: white }
 .resources { padding-block: var(--section) }
 .end-title { display: flex; flex-direction: column; justify-content: space-between; gap: 32px }
