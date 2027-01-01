@@ -1,14 +1,14 @@
 <p align="center">
   <picture>
     <source media="(prefers-color-scheme: dark)" srcset="assets/brand/tokenwave-dark.svg">
-    <img src="assets/brand/tokenwave.svg" alt="TokenWave" height="44">
+    <img src="assets/brand/tokenwave.svg" alt="TokenWave" height="32">
   </picture>
 </p>
 
 # CWE-Sweep
 
 <p align="center">
-  <a href="https://tokenwave-ai.github.io/CWE-Sweep/">Project page</a> ·
+  <a href="https://tokenwave-ai.github.io/CWE-Sweep/">Blog</a> ·
   Paper (coming soon) ·
   <a href="https://huggingface.co/datasets/Tokenwave-AI/CWE-Sweep">Dataset</a> ·
   <a href="#quick-start">Quick start</a>
@@ -42,7 +42,7 @@ Nine agent systems, 100 repositories, four independent attempts per repository (
 - **Partial repair** — the share of attempts that fully repair some sites and leave others unresolved, with functionality preserved.
 - **Functionality failures** — the share of attempts whose patch fails the repository's own tests; these attempts earn zero coverage. Lower is better.
 
-Each attempt runs offline for up to three hours, and the grader runs in a separate container the agent never sees. Reasoning effort was max for Codex, Claude Code and Grok Build, and high for Gemini CLI. Across the nine systems the averages are 20.0 pass@1, 55.1 repair coverage, 34.7 pass@4, 64.5 partial repair and 1.5 functionality failures. The same table, with CSV export, is on the [project page](https://tokenwave-ai.github.io/CWE-Sweep/#leaderboard).
+Each attempt runs offline for up to three hours, and the grader runs in a separate container the agent never sees. Reasoning effort was max for Codex, Claude Code and Grok Build, and high for Gemini CLI. Across the nine systems the averages are 20.0 pass@1, 55.1 repair coverage, 34.7 pass@4, 64.5 partial repair and 1.5 functionality failures. The same table, with CSV export, is on the [blog](https://tokenwave-ai.github.io/CWE-Sweep/#leaderboard).
 
 The leaderboard counts a site as repaired only when all of its attack tests pass. The continuous `score` described under [Scoring](#scoring) also gives partial credit within a site and is what `cwe-sweep run` prints next to `pass@1`.
 
