@@ -1,7 +1,7 @@
 <p align="center">
   <picture>
     <source media="(prefers-color-scheme: dark)" srcset="assets/brand/tokenwave-dark.svg">
-    <img src="assets/brand/tokenwave.svg" alt="TokenWave" height="32">
+    <img src="assets/brand/tokenwave.svg" alt="TokenWave" height="48">
   </picture>
 </p>
 
