@@ -111,7 +111,7 @@ If you use CWE-Sweep, please cite the paper (coming soon):
 ```bibtex
 % TODO(release): replace with the paper's BibTeX when it is on arXiv
 @article{cwesweep,
-  title   = {CWE-Sweep: How Complete Are Repository-Wide Security Repairs by Coding Agents?},
+  title   = {CWE-Sweep: Benchmarking Coding Agents on Open-Ended Security Repair in Real-World Repositories},
   author  = {TODO},
   journal = {arXiv preprint arXiv:TODO},
   year    = {TODO}
