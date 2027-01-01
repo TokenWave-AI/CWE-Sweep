@@ -5,8 +5,12 @@ The task set is a folder:
 ```
 manifest.json            one row per task (see below)
 tasks/
-  <language>-<project>/  one task
+  <task>.tar.zst         one task, packed (the layout on Hugging Face)
+  or <task>/             one task, unpacked (--tasks-dir)
 ```
+
+`cwe-sweep` downloads the published set, unpacks the archives once into its cache
+(`~/.cache/cwe-sweep`, or `$CWE_SWEEP_CACHE`), and runs the unpacked tasks.
 
 ## One task
 
@@ -43,7 +47,7 @@ timeout_sec = 3600.0            # the protocol multiplies this to 3 hours
 network_mode = "no-network"
 
 [environment]
-docker_image = "<registry>/cwe-sweep/<task>:<tag>"            # TBD at release
+docker_image = "ghcr.io/huangtubaye233/cwe-sweep-task:<task>"
 network_mode = "no-network"
 
 [verifier]
@@ -51,7 +55,7 @@ environment_mode = "separate"
 network_mode = "no-network"
 
 [verifier.environment]
-docker_image = "<registry>/cwe-sweep/<task>-grader:<tag>"     # TBD at release
+docker_image = "ghcr.io/huangtubaye233/cwe-sweep-verifier:<task>"
 ```
 
 ### The instruction
@@ -76,12 +80,10 @@ One JSON object per attempt:
 
 | Field | Meaning |
 |---|---|
-| `name` | task name, `<language>-<project>` |
+| `name` | task name, `multi-<id>` (also the name of its archive and folder) |
 | `language` | c, c++, go, java, js/ts, python, ruby, rust |
-| `upstream_url`, `upstream_commit` | where the repository comes from |
 | `sites` | number of planted weaknesses |
 | `cwes` | their CWE ids (two weaknesses may share one: the same weakness planted in two places) |
 | `attacks` | number of attack tests |
-| `license` | upstream license (*TBD at release*) |
 
 The CWE ids are for analysis. They are never shown to the agent.

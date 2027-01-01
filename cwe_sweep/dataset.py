@@ -3,6 +3,8 @@ from __future__ import annotations
 
 import fnmatch
 import json
+import shutil
+import tarfile
 from pathlib import Path
 
 from . import config
@@ -21,13 +23,54 @@ def fetch(local: str | Path | None = None) -> Path:
         root = Path(local).expanduser().resolve()
         if not (root / config.TASKS_SUBDIR).is_dir():
             raise FileNotFoundError(f"{root} has no '{config.TASKS_SUBDIR}/' folder")
-        return root
+        return unpack(root, dest=config.CACHE_DIR / "local" / root.name)
     if not config.dataset_is_published():
         raise DatasetNotPublished(
             "The CWE-Sweep task set is not published yet. Pass --tasks-dir <folder> to use a local copy.")
     from huggingface_hub import snapshot_download
-    return Path(snapshot_download(repo_id=config.DATASET_REPO, repo_type="dataset",
+    snap = Path(snapshot_download(repo_id=config.DATASET_REPO, repo_type="dataset",
                                   revision=config.DATASET_REVISION, cache_dir=str(config.CACHE_DIR)))
+    return unpack(snap)
+
+
+def unpack(snapshot: Path, dest: Path | None = None) -> Path:
+    """The root holding expanded `tasks/<name>/` folders.
+
+    A download with `tasks/<name>.tar.zst` archives is unpacked once, into `dest` or into
+    `unpacked/<revision>` next to the download; an already expanded download is returned as it is."""
+    snapshot = Path(snapshot)
+    tasks = snapshot / config.TASKS_SUBDIR
+    archives = sorted(tasks.glob("*.tar.zst")) if tasks.is_dir() else []
+    if not archives:
+        return snapshot
+    if dest is None:
+        dest = snapshot.parent.parent / "unpacked" / snapshot.name
+    dest = Path(dest)
+    stamp = dest / ".archives"
+    fingerprint = "\n".join(f"{a.name}\t{a.stat().st_size}" for a in archives) + "\n"
+    if stamp.is_file() and stamp.read_text() == fingerprint:
+        return dest
+    if dest.exists():
+        shutil.rmtree(dest)
+    tasks_out = dest / config.TASKS_SUBDIR
+    tasks_out.mkdir(parents=True)
+    try:
+        import zstandard
+    except ImportError as e:                      # the package declares it; this only fires in a broken install
+        raise ModuleNotFoundError("CWE-Sweep needs the 'zstandard' package to unpack the task set: "
+                                  "pip install zstandard") from e
+    for arch in archives:
+        with open(arch, "rb") as f, zstandard.ZstdDecompressor().stream_reader(f) as reader:
+            with tarfile.open(fileobj=reader, mode="r|") as tf:
+                try:
+                    tf.extractall(path=tasks_out, filter="data")    # archive holds <task>/...
+                except TypeError:                 # Python < 3.11.4 has no extraction filter
+                    tf.extractall(path=tasks_out)
+    src_manifest = snapshot / config.MANIFEST
+    if src_manifest.is_file():
+        shutil.copy2(src_manifest, dest / config.MANIFEST)
+    stamp.write_text(fingerprint)
+    return dest
 
 
 def manifest(root: Path) -> dict[str, dict]:

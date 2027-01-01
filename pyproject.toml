@@ -12,6 +12,7 @@ license = { text = "Apache-2.0" }
 dependencies = [
   "harbor>=0.27",            # runs the agent and the grader in containers
   "huggingface_hub>=0.24",   # fetches the task set
+  "zstandard>=0.22",         # unpacks the task set (one .tar.zst per task)
 ]
 
 [project.scripts]

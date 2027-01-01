@@ -1,6 +1,6 @@
 """Everything a release has to pin, in one place.
 
-Values marked TODO(release) are placeholders until the task set is published.
+Values marked TODO(release) are placeholders until the paper is out.
 """
 from __future__ import annotations
 
@@ -8,9 +8,9 @@ import os
 from pathlib import Path
 
 # --- the task set -----------------------------------------------------------------------------
-DATASET_REPO = "TODO-org/cwe-sweep"      # TODO(release): Hugging Face dataset id
-DATASET_REVISION = "main"                # TODO(release): pin a tag, e.g. "v1.0"
-TASKS_SUBDIR = "tasks"                   # <dataset root>/tasks/<task name>/
+DATASET_REPO = "Tokenwave-AI/CWE-Sweep"  # Hugging Face dataset id
+DATASET_REVISION = "v1.0"                # pinned release tag of the task set
+TASKS_SUBDIR = "tasks"                   # <dataset root>/tasks/<task name>/ or <task name>.tar.zst
 MANIFEST = "manifest.json"               # <dataset root>/manifest.json
 CACHE_DIR = Path(os.environ.get("CWE_SWEEP_CACHE", Path.home() / ".cache" / "cwe-sweep"))
 

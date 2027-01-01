@@ -34,9 +34,53 @@ def test_dataset_selection(tasks):
     assert dataset.manifest(tasks)["go-c"]["language"] == "go"
     with pytest.raises(FileNotFoundError):
         dataset.fetch(tasks / "tasks")
-    if not config.dataset_is_published():
-        with pytest.raises(dataset.DatasetNotPublished):
-            dataset.fetch(None)
+    assert config.dataset_is_published()
+
+
+def _archived_snapshot(tmp_path):
+    import tarfile
+    zstandard = pytest.importorskip("zstandard")
+    snap = tmp_path / "hub" / "snapshots" / "abc123"
+    (snap / "tasks").mkdir(parents=True)
+    src = tmp_path / "src" / "go-c"
+    src.mkdir(parents=True)
+    (src / "task.toml").write_text('version = "1.0"\n')
+    with open(snap / "tasks" / "go-c.tar.zst", "wb") as f, \
+         zstandard.ZstdCompressor().stream_writer(f) as zw, \
+         tarfile.open(fileobj=zw, mode="w|") as tf:
+        tf.add(src, arcname="go-c")
+    (snap / "manifest.json").write_text(json.dumps({"tasks": [{"name": "go-c", "language": "go"}]}))
+    return snap
+
+
+def test_archived_task_set_is_unpacked_once(tmp_path):
+    snap = _archived_snapshot(tmp_path)
+    root = dataset.unpack(snap)
+    assert root == snap.parent.parent / "unpacked" / "abc123" and root != snap
+    assert dataset.task_names(root) == ["go-c"] and dataset.manifest(root)["go-c"]["language"] == "go"
+    assert dataset.unpack(snap) == root
+    (root / "tasks" / "go-c" / "task.toml").write_text("kept\n")
+    assert (dataset.unpack(snap) / "tasks" / "go-c" / "task.toml").read_text() == "kept\n"   # not unpacked again
+    expanded = tmp_path / "expanded"
+    (expanded / "tasks" / "go-c").mkdir(parents=True)
+    assert dataset.unpack(expanded) == expanded
+
+
+def test_fetch_downloads_the_pinned_revision_and_unpacks(tmp_path, monkeypatch):
+    snap = _archived_snapshot(tmp_path)
+    calls = {}
+
+    def fake_download(**kw):
+        calls.update(kw)
+        return str(snap)
+
+    import huggingface_hub
+    monkeypatch.setattr(huggingface_hub, "snapshot_download", fake_download)
+    monkeypatch.setattr(config, "CACHE_DIR", tmp_path / "cache")
+    root = dataset.fetch(None)
+    assert calls == {"repo_id": "Tokenwave-AI/CWE-Sweep", "repo_type": "dataset", "revision": "v1.0",
+                     "cache_dir": str(tmp_path / "cache")}
+    assert dataset.task_names(root) == ["go-c"]
 
 
 def test_the_default_plan_is_the_leaderboard_protocol(tasks):

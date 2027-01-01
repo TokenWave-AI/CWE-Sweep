@@ -10,7 +10,7 @@
 <p align="center">
   <a href="https://tokenwave-ai.github.io/CWE-Sweep/">Project page</a> ·
   Paper (coming soon) ·
-  Dataset (coming soon) ·
+  <a href="https://huggingface.co/datasets/Tokenwave-AI/CWE-Sweep">Dataset</a> ·
   <a href="#quick-start">Quick start</a>
 </p>
 
@@ -18,7 +18,7 @@ CWE-Sweep is a benchmark of open-ended security repair: coding agents get a real
 
 The benchmark has 100 repositories in 8 language groups (Python 17, Go 16, Rust 14, C 13, C++ 13, JavaScript/TypeScript 12, Ruby 10, Java 5), 438 annotated weakness sites, 204 distinct CWE IDs and 2,282 hidden attack tests.
 
-This repository holds the evaluation kit (`cwe_sweep/`), the scoring guide and the task format, and the leaderboard page (on the `gh-pages` branch). The tasks, with their grading code, will be released on Hugging Face <!-- TODO(release): dataset link -->. Every task is a standard [Harbor](https://github.com/harbor-framework/harbor) task directory.
+This repository holds the evaluation kit (`cwe_sweep/`), the scoring guide and the task format, and the leaderboard page (on the `gh-pages` branch). The tasks, with their grading code and reference patches, are on Hugging Face ([Tokenwave-AI/CWE-Sweep](https://huggingface.co/datasets/Tokenwave-AI/CWE-Sweep)). Every task is a standard [Harbor](https://github.com/harbor-framework/harbor) task directory.
 
 ## Leaderboard
 
@@ -42,7 +42,7 @@ Nine agent systems, 100 repositories, four independent attempts per repository (
 - **Partial repair** — the share of attempts that fully repair some sites and leave others unresolved, with functionality preserved.
 - **Functionality failures** — the share of attempts whose patch fails the repository's own tests; these attempts earn zero coverage. Lower is better.
 
-Each attempt runs offline for up to three hours, and the grader runs in a separate container the agent never sees. Reasoning effort was max for Codex, Claude Code and Grok Build, and high for Gemini CLI. Across the nine systems the averages are 20.0 pass@1, 55.1 repair coverage, 34.7 pass@4, 64.5 partial repair and 1.5 functionality failures. The same table, with CSV export, is on the [project page](https://tokenwave-ai.github.io/CWE-Sweep/#leaderboard) <!-- TODO(release): page goes live when GitHub Pages is enabled -->.
+Each attempt runs offline for up to three hours, and the grader runs in a separate container the agent never sees. Reasoning effort was max for Codex, Claude Code and Grok Build, and high for Gemini CLI. Across the nine systems the averages are 20.0 pass@1, 55.1 repair coverage, 34.7 pass@4, 64.5 partial repair and 1.5 functionality failures. The same table, with CSV export, is on the [project page](https://tokenwave-ai.github.io/CWE-Sweep/#leaderboard).
 
 The leaderboard counts a site as repaired only when all of its attack tests pass. The continuous `score` described under [Scoring](#scoring) also gives partial credit within a site and is what `cwe-sweep run` prints next to `pass@1`.
 
@@ -58,7 +58,7 @@ pip install -e .
 cwe-sweep doctor
 ```
 
-Each attempt runs in two containers, one for the agent and one for the grader, 2 CPUs and 2 GB of memory each. `cwe-sweep run` downloads the pinned task-set revision from Hugging Face on first use. Until the task set is published, pass `--tasks-dir <folder>` with a local copy of the task set (the folder holding `tasks/` and `manifest.json`).
+Each attempt runs in two containers, one for the agent and one for the grader, 2 CPUs and 2 GB of memory each. `cwe-sweep run` downloads the pinned task-set revision from Hugging Face on first use. Pass `--tasks-dir <folder>` to use a local copy of the task set instead (the folder holding `tasks/` and `manifest.json`).
 
 ## Quick start
 
@@ -83,7 +83,7 @@ cwe-sweep run --model openai/<model>
 | tasks | score | pass@1 | pass@4 | weaknesses fixed | broke the repo | min / attempt | $ / attempt |
 ```
 
-`cwe-sweep list` prints the tasks, and `cwe-sweep report runs/<name>` prints the numbers of a finished or interrupted run again. Until the task set is published, add `--tasks-dir <folder>` to the commands above. Options (`--attempts`, `--hours`, `--effort`, `--tasks`, `--concurrency`, `--environment`, `--base-url`, `--api-key-env`) are in [docs/running.md](docs/running.md); the defaults are the leaderboard protocol: 4 attempts per task, 3 hours per attempt, effort high, 4 attempts running at once, Docker.
+`cwe-sweep list` prints the tasks, and `cwe-sweep report runs/<name>` prints the numbers of a finished or interrupted run again. Add `--tasks-dir <folder>` to use a local copy of the task set. Options (`--attempts`, `--hours`, `--effort`, `--tasks`, `--concurrency`, `--environment`, `--base-url`, `--api-key-env`) are in [docs/running.md](docs/running.md); the defaults are the leaderboard protocol: 4 attempts per task, 3 hours per attempt, effort high, 4 attempts running at once, Docker.
 
 A score is model + harness. With no `--harness`, `cwe-sweep run` picks the model family's own harness: Codex CLI for OpenAI models, Claude Code for Anthropic, Gemini CLI for Google, Kimi Code for Moonshot, grok-build for xAI, and OpenCode for every other model. To use another endpoint:
 
